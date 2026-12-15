@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AvailabilityModule } from './availability/availability.module.js';
+import { CatalogModule } from './catalog/catalog.module.js';
 import { migrations } from './database/migrations/index.js';
 import { ReservationsModule } from './reservations/reservations.module.js';
 import { RoomTypesModule } from './room-types/room-types.module.js';
@@ -30,6 +32,8 @@ import { RoomsModule } from './rooms/rooms.module.js';
     RoomTypesModule,
     RoomsModule,
     ReservationsModule,
+    AvailabilityModule,
+    CatalogModule,
   ],
   controllers: [AppController],
   providers: [AppService],
