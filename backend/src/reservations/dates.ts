@@ -1,5 +1,6 @@
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const COLOMBIA_OFFSET_MS = -5 * 60 * 60 * 1000; // UTC-5
 const CHECK_IN_TIME = '15:00:00'; // hora de entrada del hotel
 const FREE_CANCELLATION_MS = 48 * 60 * 60 * 1000;
@@ -17,6 +18,11 @@ export function isValidIsoDate(value: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+// Formato AAAA-MM con mes entre 01 y 12
+export function isValidMonth(value: string): boolean {
+  return ISO_MONTH.test(value);
+}
+
 export function nightsBetween(checkIn: string, checkOut: string): number {
   return Math.round((parseUtc(checkOut).getTime() - parseUtc(checkIn).getTime()) / MS_PER_DAY);
 }
@@ -29,6 +35,17 @@ export function listNights(checkIn: string, checkOut: string): string[] {
     nights.push(new Date(start + i * MS_PER_DAY).toISOString().slice(0, 10));
   }
   return nights;
+}
+
+// Lista todos los días de un mes (AAAA-MM), del 1 al último
+export function listMonthDays(month: string): string[] {
+  const [year, monthNumber] = month.split('-').map(Number);
+  // Día 0 del mes siguiente = último día de este mes
+  const totalDays = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  return Array.from(
+    { length: totalDays },
+    (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`,
+  );
 }
 
 // Fecha de hoy en Colombia, sin depender de la zona horaria del servidor
