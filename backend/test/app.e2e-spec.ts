@@ -130,8 +130,8 @@ describe('AppController (e2e)', () => {
       .set('Authorization', `Bearer ${admin.body.accessToken}`)
       .expect(200);
 
-    const checkIn = new Date(Date.now() + 400 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const checkOut = new Date(Date.now() + 402 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const checkIn = new Date(Date.now() + 500 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const checkOut = new Date(Date.now() + 502 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const created = await request(app.getHttpServer())
       .post('/reservations')
       .set('Authorization', `Bearer ${first.body.accessToken}`)
@@ -290,6 +290,52 @@ describe('AppController (e2e)', () => {
       .post(`/reception/reservations/${reservation.body.id}/check-out`)
       .set('Authorization', `Bearer ${receptionist.body.accessToken}`)
       .expect(201);
+  });
+
+  it('admin receives occupancy, revenue and reservation status metrics', async () => {
+    const guest = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({
+        name: 'Dashboard Guest',
+        email: `dashboard-${Date.now()}@example.com`,
+        password: 'secret-123',
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .get('/dashboard/occupancy')
+      .set('Authorization', `Bearer ${guest.body.accessToken}`)
+      .expect(403);
+
+    const admin = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({
+        email: process.env.SEED_ADMIN_EMAIL,
+        password: process.env.SEED_ADMIN_PASSWORD,
+      })
+      .expect(200);
+
+    const occupancy = await request(app.getHttpServer())
+      .get('/dashboard/occupancy')
+      .set('Authorization', `Bearer ${admin.body.accessToken}`)
+      .expect(200);
+    expect(occupancy.body.totalRooms).toBeGreaterThanOrEqual(15);
+    expect(occupancy.body.occupancyPercent).toBeGreaterThanOrEqual(0);
+
+    const year = new Date().getFullYear();
+    const revenue = await request(app.getHttpServer())
+      .get('/dashboard/revenue')
+      .query({ year })
+      .set('Authorization', `Bearer ${admin.body.accessToken}`)
+      .expect(200);
+    expect(revenue.body.year).toBe(year);
+    expect(revenue.body.months).toHaveLength(12);
+
+    const statuses = await request(app.getHttpServer())
+      .get('/dashboard/reservations-by-status')
+      .set('Authorization', `Bearer ${admin.body.accessToken}`)
+      .expect(200);
+    expect(statuses.body).toHaveLength(5);
   });
 
   afterEach(async () => {
