@@ -17,12 +17,14 @@ describe('Reservas: concurrencia (RF-09)', () => {
   let dataSource: DataSource;
   let baseUrl: string;
   let roomId: number;
+  let guestToken: string;
+  let adminToken: string;
 
   const cleanup = () =>
     dataSource.query('DELETE FROM reservations WHERE guest_email = $1', [TEST_EMAIL]);
 
   const reserve = (checkIn: string, checkOut: string) =>
-    request(baseUrl).post('/reservations').send({
+    request(baseUrl).post('/reservations').set('Authorization', `Bearer ${guestToken}`).send({
       roomId,
       checkIn,
       checkOut,
@@ -39,7 +41,20 @@ describe('Reservas: concurrencia (RF-09)', () => {
     baseUrl = await app.getUrl();
     dataSource = app.get(DataSource);
 
-    const response = await request(baseUrl).get('/rooms');
+    const guestLogin = await request(baseUrl).post('/auth/login').send({
+      email: process.env.SEED_GUEST_EMAIL,
+      password: process.env.SEED_GUEST_PASSWORD,
+    });
+    guestToken = guestLogin.body.accessToken;
+    const adminLogin = await request(baseUrl).post('/auth/login').send({
+      email: process.env.SEED_ADMIN_EMAIL,
+      password: process.env.SEED_ADMIN_PASSWORD,
+    });
+    adminToken = adminLogin.body.accessToken;
+
+    const response = await request(baseUrl)
+      .get('/rooms')
+      .set('Authorization', `Bearer ${adminToken}`);
     const rooms = response.body as Array<{ id: number; number: string }>;
     const room = rooms.find((item) => item.number === '101');
     if (!room) {

@@ -88,6 +88,24 @@ describe('AppController (e2e)', () => {
     await request(app.getHttpServer()).get('/auth/me').expect(401);
   });
 
+  it('protected endpoints return 401 without a token', async () => {
+    await request(app.getHttpServer()).get('/rooms').expect(401);
+  });
+
+  it('protected endpoints return 403 for an insufficient role', async () => {
+    const email = `guest-role-${Date.now()}@example.com`;
+    const registered = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ name: 'Guest Role', email, password: 'secret-123' })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post('/room-types')
+      .set('Authorization', `Bearer ${registered.body.accessToken}`)
+      .send({ name: 'Suite', description: 'Suite', capacity: 2, baseRate: 100000 })
+      .expect(403);
+  });
+
   afterEach(async () => {
     await app.close();
   });

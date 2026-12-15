@@ -2,6 +2,8 @@ import { Test } from '@nestjs/testing';
 import { RoomStatus } from './room-status.enum.js';
 import { RoomsController } from './rooms.controller.js';
 import { RoomsService } from './rooms.service.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 
 describe('RoomsController', () => {
   let controller: RoomsController;
@@ -18,7 +20,12 @@ describe('RoomsController', () => {
     const module = await Test.createTestingModule({
       controllers: [RoomsController],
       providers: [{ provide: RoomsService, useValue: service }],
-    }).compile();
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(RolesGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
     controller = module.get(RoomsController);
   });
 
