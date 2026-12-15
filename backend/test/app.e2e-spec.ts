@@ -130,8 +130,8 @@ describe('AppController (e2e)', () => {
       .set('Authorization', `Bearer ${admin.body.accessToken}`)
       .expect(200);
 
-    const checkIn = new Date(Date.now() + 100 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const checkOut = new Date(Date.now() + 102 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const checkIn = new Date(Date.now() + 400 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const checkOut = new Date(Date.now() + 402 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const created = await request(app.getHttpServer())
       .post('/reservations')
       .set('Authorization', `Bearer ${first.body.accessToken}`)
@@ -206,6 +206,90 @@ describe('AppController (e2e)', () => {
       .get('/supplies/alerts')
       .set('Authorization', `Bearer ${guest.body.accessToken}`)
       .expect(403);
+  });
+
+  it('completes the reception flow with account PDF', async () => {
+    const guestEmail = `reception-${Date.now()}@example.com`;
+    const guest = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ name: 'Reception Guest', email: guestEmail, password: 'secret-123' })
+      .expect(201);
+    const receptionist = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({
+        email: process.env.SEED_RECEPTIONIST_EMAIL,
+        password: process.env.SEED_RECEPTIONIST_PASSWORD,
+      })
+      .expect(200);
+
+    const rooms = await request(app.getHttpServer())
+      .get('/rooms')
+      .set('Authorization', `Bearer ${receptionist.body.accessToken}`)
+      .expect(200);
+    const room = rooms.body.find((item: { status: string }) => item.status === 'AVAILABLE');
+    expect(room).toBeTruthy();
+
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+      .toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+    const reservation = await request(app.getHttpServer())
+      .post('/reservations')
+      .set('Authorization', `Bearer ${guest.body.accessToken}`)
+      .send({
+        roomId: room.id,
+        checkIn: today,
+        checkOut: tomorrow,
+        guests: 1,
+        guestName: 'Reception Guest',
+        guestEmail,
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .patch(`/reservations/${reservation.body.id}/confirm`)
+      .set('Authorization', `Bearer ${receptionist.body.accessToken}`)
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post(`/reception/reservations/${reservation.body.id}/check-in`)
+      .set('Authorization', `Bearer ${receptionist.body.accessToken}`)
+      .expect(201);
+
+    const supplies = await request(app.getHttpServer())
+      .get(`/supplies/rooms/${room.id}`)
+      .set('Authorization', `Bearer ${receptionist.body.accessToken}`)
+      .expect(200);
+    const minibar = supplies.body.find(
+      (item: { category: string; quantity: number }) =>
+        item.category === 'MINIBAR' && item.quantity > 0,
+    );
+    expect(minibar).toBeTruthy();
+
+    await request(app.getHttpServer())
+      .post(`/reception/reservations/${reservation.body.id}/consumptions`)
+      .set('Authorization', `Bearer ${receptionist.body.accessToken}`)
+      .send({ supplyItemId: minibar.supplyItemId, quantity: 1 })
+      .expect(201);
+
+    const account = await request(app.getHttpServer())
+      .get(`/reception/reservations/${reservation.body.id}/account`)
+      .set('Authorization', `Bearer ${receptionist.body.accessToken}`)
+      .expect(200);
+    expect(account.body.chargesTotal).toBeGreaterThanOrEqual(minibar.unitPrice);
+
+    await request(app.getHttpServer())
+      .get(`/reception/reservations/${reservation.body.id}/account.pdf`)
+      .set('Authorization', `Bearer ${receptionist.body.accessToken}`)
+      .buffer(true)
+      .expect('Content-Type', /application\/pdf/)
+      .expect((response) => {
+        expect(response.body.subarray(0, 4).toString()).toBe('%PDF');
+      });
+
+    await request(app.getHttpServer())
+      .post(`/reception/reservations/${reservation.body.id}/check-out`)
+      .set('Authorization', `Bearer ${receptionist.body.accessToken}`)
+      .expect(201);
   });
 
   afterEach(async () => {

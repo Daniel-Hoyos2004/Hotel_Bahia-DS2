@@ -5,6 +5,7 @@ import { CreateReservations1796947200003 } from './1796947200003-create-reservat
 import { CreateUsers1796947200010 } from './1796947200010-create-users.js';
 import { AddReservationOwner1796947200011 } from './1796947200011-add-reservation-owner.js';
 import { CreateSupplies1796947200020 } from './1796947200020-create-supplies.js';
+import { CreateReceptionCharges1796947200021 } from './1796947200021-create-reception-charges.js';
 
 // Lista ordenada de migraciones. Cada integrante agrega las suyas al final.
 export const migrations = [
@@ -15,4 +16,5 @@ export const migrations = [
   CreateUsers1796947200010,
   AddReservationOwner1796947200011,
   CreateSupplies1796947200020,
+  CreateReceptionCharges1796947200021,
 ];

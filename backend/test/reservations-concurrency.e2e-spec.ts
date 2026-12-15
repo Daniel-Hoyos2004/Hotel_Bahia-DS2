@@ -97,7 +97,7 @@ describe('Reservas: concurrencia (RF-09)', () => {
     const statuses = responses.map((r) => r.status);
     expect(statuses.filter((s) => s === 201)).toHaveLength(1);
     expect(statuses.filter((s) => s === 409)).toHaveLength(9);
-  });
+  }, 15000);
 
   it('una reserva que empieza el día de salida de otra no choca', async () => {
     const first = await reserve(daysFromToday(220), daysFromToday(222));

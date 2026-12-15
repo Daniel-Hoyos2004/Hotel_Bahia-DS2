@@ -8,7 +8,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes } from 'node:crypto';
 import { Repository, type FindOptionsWhere } from 'typeorm';
-import { PG_EXCLUSION_VIOLATION, getPgErrorCode } from '../common/pg-error.js';
+import {
+  PG_DEADLOCK_DETECTED,
+  PG_EXCLUSION_VIOLATION,
+  getPgErrorCode,
+} from '../common/pg-error.js';
 import { RoomStatus } from '../rooms/room-status.enum.js';
 import { Room } from '../rooms/room.entity.js';
 import { isFreeCancellation } from './dates.js';
@@ -134,7 +138,8 @@ export class ReservationsService {
       return await this.findOne(saved.id);
     } catch (error) {
       // La base de datos es quien decide: si otra reserva se cruza, rechaza el INSERT
-      if (getPgErrorCode(error) === PG_EXCLUSION_VIOLATION) {
+      const code = getPgErrorCode(error);
+      if (code === PG_EXCLUSION_VIOLATION || code === PG_DEADLOCK_DETECTED) {
         throw new ConflictException('La habitación ya está reservada en esas fechas');
       }
       throw error;
