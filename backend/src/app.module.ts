@@ -12,6 +12,7 @@ import { RoomsModule } from './rooms/rooms.module.js';
 import { HealthModule } from './health/health.module.js';
 import { VersionModule } from './version/version.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
+import { SuppliesModule } from './supplies/supplies.module.js';
 import { AuthModule } from './auth/auth.module.js';
 
 @Module({
@@ -41,6 +42,7 @@ import { AuthModule } from './auth/auth.module.js';
     HealthModule,
     VersionModule,
     MetricsModule,
+    SuppliesModule,
     AuthModule,
   ],
   controllers: [AppController],
