@@ -12,6 +12,7 @@ import { RoomsModule } from './rooms/rooms.module.js';
 import { HealthModule } from './health/health.module.js';
 import { VersionModule } from './version/version.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { MetricsModule } from './metrics/metrics.module.js';
     HealthModule,
     VersionModule,
     MetricsModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
