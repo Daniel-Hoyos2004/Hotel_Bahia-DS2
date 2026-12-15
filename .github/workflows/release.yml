@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Publicar release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Descargar el código de la etiqueta
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Crear ZIP y suma SHA256
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ZIP_NAME="hotel-bahia-${TAG}.zip"
+          git archive --format=zip --prefix="hotel-bahia-${TAG}/" "HEAD" -o "${ZIP_NAME}"
+          sha256sum "${ZIP_NAME}" > SHA256SUMS.txt
+
+      - name: Extraer notas del changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="RELEASE_NOTES.md"
+          : > "${NOTES_FILE}"
+          VERSION="${TAG#v}"
+          awk -v tag="${TAG}" -v version="${VERSION}" '
+            $0 ~ "^## \\[" tag "\\]" || $0 ~ "^## \\[" version "\\]" { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > "${NOTES_FILE}"
+
+          if ! grep -q '[^[:space:]]' "${NOTES_FILE}"; then
+            {
+              echo "## Cambios"
+              echo
+              echo "Release generado automáticamente para ${TAG}."
+              echo
+              echo "Fuente: $(git rev-parse HEAD)"
+            } > "${NOTES_FILE}"
+          fi
+
+      - name: Publicar GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "${TAG}" \
+            "hotel-bahia-${TAG}.zip" \
+            "SHA256SUMS.txt" \
+            --title "Hotel Bahía ${TAG}" \
+            --notes-file RELEASE_NOTES.md

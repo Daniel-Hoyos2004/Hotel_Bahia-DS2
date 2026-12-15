@@ -8,3 +8,4 @@ y versionado según [SemVer](https://semver.org/lang/es/).
 
 ### Añadido
 - Estructura inicial del repositorio.
+- Workflow de GitHub Actions para publicar releases SemVer con archivo ZIP y suma SHA256.
