@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { Room } from '../rooms/room.entity.js';
 import { ReservationStatus } from './reservation-status.enum.js';
+import { User } from '../users/user.entity.js';
 
 @Entity({ name: 'reservations' })
 export class Reservation {
@@ -55,4 +56,11 @@ export class Reservation {
 
   @Column({ name: 'cancelled_at', type: 'timestamptz', nullable: true })
   cancelledAt!: Date | null;
+
+  @Column({ name: 'user_id', type: 'int', nullable: true })
+  userId!: number | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'user_id' })
+  user!: User | null;
 }

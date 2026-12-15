@@ -106,6 +106,57 @@ describe('AppController (e2e)', () => {
       .expect(403);
   });
 
+  it('guest ownership separates reservations and mine endpoint', async () => {
+    const firstEmail = `owner-${Date.now()}@example.com`;
+    const secondEmail = `other-${Date.now()}@example.com`;
+    const first = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ name: 'Owner', email: firstEmail, password: 'secret-123' })
+      .expect(201);
+    const second = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ name: 'Other', email: secondEmail, password: 'secret-123' })
+      .expect(201);
+
+    const admin = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({
+        email: process.env.SEED_ADMIN_EMAIL,
+        password: process.env.SEED_ADMIN_PASSWORD,
+      })
+      .expect(200);
+    const rooms = await request(app.getHttpServer())
+      .get('/rooms')
+      .set('Authorization', `Bearer ${admin.body.accessToken}`)
+      .expect(200);
+
+    const checkIn = '2027-08-10';
+    const checkOut = '2027-08-12';
+    const created = await request(app.getHttpServer())
+      .post('/reservations')
+      .set('Authorization', `Bearer ${first.body.accessToken}`)
+      .send({
+        roomId: rooms.body[0].id,
+        checkIn,
+        checkOut,
+        guests: 1,
+        guestName: 'Owner',
+        guestEmail: firstEmail,
+      })
+      .expect(201);
+
+    const mine = await request(app.getHttpServer())
+      .get('/reservations/mine')
+      .set('Authorization', `Bearer ${first.body.accessToken}`)
+      .expect(200);
+    expect(mine.body.some((item: { id: number }) => item.id === created.body.id)).toBe(true);
+
+    await request(app.getHttpServer())
+      .get(`/reservations/${created.body.id}`)
+      .set('Authorization', `Bearer ${second.body.accessToken}`)
+      .expect(403);
+  });
+
   afterEach(async () => {
     await app.close();
   });

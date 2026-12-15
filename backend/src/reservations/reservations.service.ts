@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -58,6 +59,26 @@ export class ReservationsService {
     return reservation;
   }
 
+  findMine(userId: number): Promise<Reservation[]> {
+    return this.repository.find({
+      where: { userId },
+      relations: RELATIONS,
+      order: { id: 'DESC' },
+    });
+  }
+
+  async findOneForGuest(id: number, userId: number): Promise<Reservation> {
+    const reservation = await this.findOne(id);
+    if (reservation.userId !== userId) throw new ForbiddenException();
+    return reservation;
+  }
+
+  async findByCodeForGuest(code: string, userId: number): Promise<Reservation> {
+    const reservation = await this.findByCode(code);
+    if (reservation.userId !== userId) throw new ForbiddenException();
+    return reservation;
+  }
+
   async findByCode(code: string): Promise<Reservation> {
     const reservation = await this.repository.findOne({
       where: { code: code.toUpperCase() },
@@ -69,7 +90,11 @@ export class ReservationsService {
     return reservation;
   }
 
-  async create(dto: CreateReservationDto, now: Date = new Date()): Promise<Reservation> {
+  async create(
+    dto: CreateReservationDto,
+    now: Date = new Date(),
+    userId: number | null = null,
+  ): Promise<Reservation> {
     assertValidStay(dto.checkIn, dto.checkOut, now);
 
     const room = await this.roomRepository.findOne({
@@ -103,6 +128,7 @@ export class ReservationsService {
           totalAmount,
           guestName: dto.guestName,
           guestEmail: dto.guestEmail,
+          userId,
         }),
       );
       return await this.findOne(saved.id);
@@ -115,8 +141,11 @@ export class ReservationsService {
     }
   }
 
-  async confirm(id: number): Promise<Reservation> {
+  async confirm(id: number, userId: number | null = null): Promise<Reservation> {
     const reservation = await this.findOne(id);
+    if (userId !== null && reservation.userId !== userId) {
+      throw new ForbiddenException();
+    }
     if (reservation.status !== ReservationStatus.PENDING) {
       throw new ConflictException('Solo se puede confirmar una reserva pendiente');
     }
@@ -124,8 +153,15 @@ export class ReservationsService {
     return this.findOne(id);
   }
 
-  async cancel(id: number, now: Date = new Date()): Promise<Reservation> {
+  async cancel(
+    id: number,
+    now: Date = new Date(),
+    userId: number | null = null,
+  ): Promise<Reservation> {
     const reservation = await this.findOne(id);
+    if (userId !== null && reservation.userId !== userId) {
+      throw new ForbiddenException();
+    }
     if (!CANCELLABLE.includes(reservation.status)) {
       throw new ConflictException('Solo se pueden cancelar reservas pendientes o confirmadas');
     }
