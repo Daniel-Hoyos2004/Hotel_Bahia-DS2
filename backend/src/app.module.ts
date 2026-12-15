@@ -14,6 +14,7 @@ import { VersionModule } from './version/version.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
 import { SuppliesModule } from './supplies/supplies.module.js';
 import { ReceptionModule } from './reception/reception.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 import { AuthModule } from './auth/auth.module.js';
 
 @Module({
@@ -45,6 +46,7 @@ import { AuthModule } from './auth/auth.module.js';
     MetricsModule,
     SuppliesModule,
     ReceptionModule,
+    DashboardModule,
     AuthModule,
   ],
   controllers: [AppController],
