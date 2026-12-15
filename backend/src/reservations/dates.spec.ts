@@ -1,6 +1,8 @@
 import {
   isFreeCancellation,
   isValidIsoDate,
+  isValidMonth,
+  listMonthDays,
   listNights,
   nightsBetween,
   todayInColombia,
@@ -14,6 +16,14 @@ describe('dates', () => {
     expect(isValidIsoDate('2027-2-1')).toBe(false);
   });
 
+  it('isValidMonth acepta AAAA-MM con mes entre 01 y 12', () => {
+    expect(isValidMonth('2027-02')).toBe(true);
+    expect(isValidMonth('2027-12')).toBe(true);
+    expect(isValidMonth('2027-13')).toBe(false);
+    expect(isValidMonth('2027-00')).toBe(false);
+    expect(isValidMonth('2027-2')).toBe(false);
+  });
+
   it('nightsBetween cuenta las noches entre entrada y salida', () => {
     expect(nightsBetween('2026-12-30', '2027-01-02')).toBe(3);
   });
@@ -24,6 +34,15 @@ describe('dates', () => {
       '2026-12-31',
       '2027-01-01',
     ]);
+  });
+
+  it('listMonthDays devuelve todos los días del mes, también en bisiesto', () => {
+    const february = listMonthDays('2027-02');
+    expect(february).toHaveLength(28);
+    expect(february[0]).toBe('2027-02-01');
+    expect(february[27]).toBe('2027-02-28');
+    expect(listMonthDays('2028-02')).toHaveLength(29);
+    expect(listMonthDays('2027-12')).toHaveLength(31);
   });
 
   it('todayInColombia usa la hora de Colombia (UTC-5)', () => {

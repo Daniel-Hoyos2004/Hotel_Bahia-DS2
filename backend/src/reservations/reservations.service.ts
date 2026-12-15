@@ -10,13 +10,14 @@ import { Repository, type FindOptionsWhere } from 'typeorm';
 import { PG_EXCLUSION_VIOLATION, getPgErrorCode } from '../common/pg-error.js';
 import { RoomStatus } from '../rooms/room-status.enum.js';
 import { Room } from '../rooms/room.entity.js';
-import { isFreeCancellation, isValidIsoDate, todayInColombia } from './dates.js';
+import { isFreeCancellation } from './dates.js';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
 import { ListReservationsQueryDto } from './dto/list-reservations-query.dto.js';
 import { calculateTotal, nightRate } from './pricing.js';
 import { ReservationStatus } from './reservation-status.enum.js';
 import { Reservation } from './reservation.entity.js';
 import { Season } from './season.entity.js';
+import { assertValidStay } from './stay-validation.js';
 
 const RELATIONS = { room: { roomType: true } } as const;
 const CANCELLABLE: ReservationStatus[] = [
@@ -69,7 +70,7 @@ export class ReservationsService {
   }
 
   async create(dto: CreateReservationDto, now: Date = new Date()): Promise<Reservation> {
-    this.validateDates(dto.checkIn, dto.checkOut, now);
+    assertValidStay(dto.checkIn, dto.checkOut, now);
 
     const room = await this.roomRepository.findOne({
       where: { id: dto.roomId },
@@ -141,17 +142,5 @@ export class ReservationsService {
       { status: ReservationStatus.CANCELLED, cancellationFee: fee, cancelledAt: now },
     );
     return this.findOne(id);
-  }
-
-  private validateDates(checkIn: string, checkOut: string, now: Date): void {
-    if (!isValidIsoDate(checkIn) || !isValidIsoDate(checkOut)) {
-      throw new BadRequestException('Las fechas deben ser válidas y tener formato AAAA-MM-DD');
-    }
-    if (checkOut <= checkIn) {
-      throw new BadRequestException('La fecha de salida debe ser posterior a la de entrada');
-    }
-    if (checkIn < todayInColombia(now)) {
-      throw new BadRequestException('La fecha de entrada no puede estar en el pasado');
-    }
   }
 }
