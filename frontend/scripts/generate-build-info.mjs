@@ -15,7 +15,7 @@ function gitCommit() {
 
 const version = process.env.APP_VERSION || pkg.version;
 const commit = process.env.GIT_COMMIT || gitCommit();
-// Desarrollo y Docker: '/api' (proxy). Producción: URL absoluta de API_URL.
+// Desarrollo y Docker: '/api' (proxy). Producción: URL pública del backend.
 const apiUrl = (process.env.API_URL || '/api').replace(/\/+$/, '');
 
 const content = `// ARCHIVO GENERADO por scripts/generate-build-info.mjs. No editar ni subir a Git.

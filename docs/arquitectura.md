@@ -72,7 +72,7 @@ PR #55. staff/inventory.ts y su plantilla, dashboard.ts, workspace.css e invento
 
 ### 6 · Empaquetado y publicación
 
-PR #56 y #57. frontend/Dockerfile, nginx.conf, .dockerignore, proxy.conf.json y .github/workflows/deploy-frontend.yml. Pruebas y build correctos. Se comprobó base href y SHA compilado con URL de prueba. El motor Docker estaba apagado. Pendientes Docker, API_URL, CORS, habilitación de Pages y smoke test remoto.
+PR #56 y #57. frontend/Dockerfile, nginx.conf, .dockerignore, proxy.conf.json y .github/workflows/deploy-frontend.yml. Pruebas y build correctos. Se comprobó base href y SHA compilado con URL de prueba. El motor Docker estaba apagado. El workflow de Pages usa `RENDER_PUBLIC_URL` como API y requiere que Render permita el origen de Pages en `CORS_ORIGINS`.
 
 - **¿Por qué dos etapas?** Node compila. La imagen final sirve solo archivos estáticos con un usuario sin privilegios.
 - **¿Cómo funcionan los enlaces profundos?** Nginx vuelve a index.html. En Pages la ruta queda después de # y el servidor recibe la raíz del proyecto.

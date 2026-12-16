@@ -3,6 +3,9 @@ name: Frontend Pages
 on:
   push:
     branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-frontend.yml'
   workflow_dispatch:
 
 permissions:
@@ -31,12 +34,12 @@ jobs:
       - run: npm run test:ci
       - name: Compilar para Pages
         env:
-          API_URL: ${{ vars.API_URL }}
+          API_URL: ${{ secrets.RENDER_PUBLIC_URL }}
           GIT_COMMIT: ${{ github.sha }}
           REPOSITORY: ${{ github.event.repository.name }}
           PAGES: 'true'
         run: |
-          node -e "const u=new URL(process.env.API_URL); if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash) throw Error('API_URL debe ser una URL pública HTTPS sin credenciales ni parámetros')"
+          node -e "if(!process.env.API_URL) throw Error('Configure el secreto RENDER_PUBLIC_URL con la URL pública HTTPS del backend'); const u=new URL(process.env.API_URL); if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash) throw Error('RENDER_PUBLIC_URL debe ser una URL pública HTTPS sin credenciales ni parámetros')"
           npm run build -- --base-href "/$REPOSITORY/"
           printf '%s' "$GIT_COMMIT" > dist/frontend/browser/commit.txt
       - uses: actions/upload-pages-artifact@v3
