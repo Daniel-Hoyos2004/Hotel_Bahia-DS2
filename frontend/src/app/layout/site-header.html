@@ -47,6 +47,9 @@
           </li>
         }
         @if (session.user(); as u) {
+          @if (session.staff()) {
+            <li><a routerLink="/personal" (click)="close()">Panel</a></li>
+          }
           @if (u.role === 'GUEST') {
             <li><a routerLink="/mis-reservas" (click)="close()">Mis reservas</a></li>
           }
