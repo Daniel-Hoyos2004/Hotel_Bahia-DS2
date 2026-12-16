@@ -1,0 +1,83 @@
+<section class="encabezado">
+  <div class="contenedor">
+    <h1>Habitaciones</h1>
+    <p>Elige fechas para ver disponibilidad y el total estimado de tu estadía.</p>
+  </div>
+</section>
+
+<div class="contenedor">
+  <form class="filtros" [formGroup]="form" (ngSubmit)="search()" aria-label="Filtros del catálogo">
+    <div class="campo">
+      <label for="f-entrada">Entrada</label>
+      <input id="f-entrada" type="date" formControlName="checkIn" [min]="today" />
+    </div>
+    <div class="campo">
+      <label for="f-salida">Salida</label>
+      <input id="f-salida" type="date" formControlName="checkOut" [min]="form.controls.checkIn.value || today" />
+    </div>
+    <div class="campo">
+      <label for="f-huespedes">Huéspedes</label>
+      <input id="f-huespedes" type="number" min="1" max="10" inputmode="numeric" formControlName="guests" />
+    </div>
+    <div class="campo">
+      <label for="f-tipo">Tipo de habitación</label>
+      <select id="f-tipo" formControlName="roomTypeId">
+        <option [ngValue]="null">Todos</option>
+        @for (type of typeOptions(); track type.id) {
+          <option [ngValue]="type.id">{{ type.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="f-min">Precio mínimo por noche</label>
+      <input id="f-min" type="number" min="0" step="10000" inputmode="numeric" formControlName="minPrice" placeholder="COP" />
+    </div>
+    <div class="campo">
+      <label for="f-max">Precio máximo por noche</label>
+      <input id="f-max" type="number" min="0" step="10000" inputmode="numeric" formControlName="maxPrice" placeholder="COP" />
+    </div>
+    <div class="acciones">
+      <button class="btn" type="submit">Buscar</button>
+      <button class="btn btn-secundario" type="button" (click)="clear()">Limpiar filtros</button>
+    </div>
+    @if (formError()) {
+      <p class="error-form" role="alert">{{ formError() }}</p>
+    }
+  </form>
+
+  <section class="resultados" aria-live="polite" aria-busy="{{ status() === 'loading' }}">
+    @switch (status()) {
+      @case ('loading') {
+        <app-state-message kind="loading" title="Buscando habitaciones…" />
+      }
+      @case ('error') {
+        <app-state-message kind="error" title="No pudimos cargar las habitaciones" [text]="error()">
+          <button class="btn" type="button" (click)="retry()">Reintentar</button>
+        </app-state-message>
+      }
+      @default {
+        @if (rooms().length === 0) {
+          <app-state-message
+            kind="empty"
+            title="No hay habitaciones con esos filtros"
+            text="Prueba con otras fechas, menos huéspedes o un rango de precio más amplio."
+          >
+            <button class="btn btn-secundario" type="button" (click)="clear()">Quitar filtros</button>
+          </app-state-message>
+        } @else {
+          <p class="conteo">
+            {{ rooms().length }} {{ rooms().length === 1 ? 'tipo de habitación' : 'tipos de habitación' }}
+            @if (hasStay()) {
+              <span> para tus fechas</span>
+            }
+          </p>
+          <ul class="rejilla">
+            @for (room of rooms(); track room.id) {
+              <li><app-room-card [room]="room" /></li>
+            }
+          </ul>
+        }
+      }
+    }
+  </section>
+</div>
