@@ -1,6 +1,4 @@
-# syntax=docker/dockerfile:1
-
-FROM node:24-alpine AS dependencies
+FROM public.ecr.aws/docker/library/node:24-alpine AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -10,12 +8,12 @@ COPY tsconfig.json tsconfig.build.json nest-cli.json ./
 COPY src ./src
 RUN npm run build
 
-FROM node:24-alpine AS production-dependencies
+FROM public.ecr.aws/docker/library/node:24-alpine AS production-dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM node:24-alpine AS runtime
+FROM public.ecr.aws/docker/library/node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
