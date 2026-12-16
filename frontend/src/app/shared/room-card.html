@@ -1,0 +1,39 @@
+<article class="tarjeta" [class.agotada]="soldOut()">
+  <img class="foto" [src]="image()" [alt]="'Habitación ' + room().name" width="600" height="400" loading="lazy" />
+  <div class="cuerpo">
+    <div class="titulo-fila">
+      <h3>{{ room().name }}</h3>
+      @if (room().stay; as stay) {
+        @if (soldOut()) {
+          <span class="etiqueta etiqueta-error">Sin disponibilidad</span>
+        } @else {
+          <span class="etiqueta etiqueta-ok">
+            {{ stay.availableRooms }} {{ stay.availableRooms === 1 ? 'disponible' : 'disponibles' }}
+          </span>
+        }
+      }
+    </div>
+    <p class="descripcion">{{ room().description }}</p>
+    <p class="capacidad">Hasta {{ room().capacity }} {{ room().capacity === 1 ? 'huésped' : 'huéspedes' }}</p>
+    @if (room().amenities.length) {
+      <ul class="amenidades" aria-label="Amenidades">
+        @for (amenity of shownAmenities(); track amenity) {
+          <li>{{ amenity }}</li>
+        }
+        @if (extraAmenities() > 0) {
+          <li class="mas">+{{ extraAmenities() }} más</li>
+        }
+      </ul>
+    }
+    <div class="precio">
+      <p class="tarifa"><strong>{{ room().baseRate | cop }}</strong> <span>por noche</span></p>
+      @if (room().stay; as stay) {
+        <p class="total">
+          {{ stay.nights }} {{ stay.nights === 1 ? 'noche' : 'noches' }}:
+          <strong>{{ stay.estimatedTotal | cop }}</strong>
+          <span class="nota">Estimado; el total final incluye recargos de temporada alta.</span>
+        </p>
+      }
+    </div>
+  </div>
+</article>

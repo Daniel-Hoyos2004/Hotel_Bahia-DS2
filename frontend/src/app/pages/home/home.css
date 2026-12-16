@@ -7,3 +7,8 @@
 .destacados { padding: 2.5rem 0 1rem; }
 .destacados-lista { display: grid; gap: 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .destacados-lista li { padding: 1.25rem 0 0; border-top: 3px solid var(--arena); }
+
+.buscador { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; align-items: end; max-width: 820px; margin-top: 2rem; padding: 1.1rem; background: var(--arena); border-radius: 14px; box-shadow: var(--sombra); color: var(--texto); }
+.error-form { grid-column: 1 / -1; margin: 0; padding: 0.5rem 0.8rem; color: var(--error); background: var(--error-fondo); border-radius: var(--radio); font-weight: 600; }
+.hero-enlace { margin: 1rem 0 0; }
+.hero-enlace a { color: var(--turquesa-claro); }
