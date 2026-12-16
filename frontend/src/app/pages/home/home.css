@@ -1,0 +1,9 @@
+.hero { position: relative; background: linear-gradient(160deg, var(--marino) 30%, var(--turquesa) 140%); color: var(--blanco); }
+.hero-contenido { padding: clamp(3rem, 9vw, 6.5rem) 0 clamp(5rem, 11vw, 8rem); }
+.hero h1 { color: var(--blanco); max-width: 16ch; }
+.hero-texto { font-size: 1.15rem; color: #dbe8f0; max-width: 52ch; }
+.hero-ola { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(40px, 6vw, 80px); }
+
+.destacados { padding: 2.5rem 0 1rem; }
+.destacados-lista { display: grid; gap: 1.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.destacados-lista li { padding: 1.25rem 0 0; border-top: 3px solid var(--arena); }

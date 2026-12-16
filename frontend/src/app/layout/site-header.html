@@ -1,0 +1,39 @@
+<header class="cabecera">
+  <div class="contenedor barra">
+    <a routerLink="/" class="marca" (click)="close()" aria-label="Hotel Bahía, inicio">
+      <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path d="M2 20c4 0 4-3 7-3s3 3 7 3 4-3 7-3 3 3 7 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M2 26c4 0 4-3 7-3s3 3 7 3 4-3 7-3 3 3 7 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+        <circle cx="22" cy="9" r="4" fill="currentColor" />
+      </svg>
+      <span>Hotel Bahía</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-boton"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="menu-principal"
+      (click)="toggle()"
+    >
+      <span class="visually-hidden">{{ menuOpen() ? 'Cerrar menú' : 'Abrir menú' }}</span>
+      <span class="menu-barras" aria-hidden="true"></span>
+    </button>
+
+    <nav id="menu-principal" class="menu" [class.abierto]="menuOpen()" aria-label="Principal">
+      <ul>
+        @for (item of items; track item.path) {
+          <li>
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="activo"
+              [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+              (click)="close()"
+              >{{ item.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,28 @@
+import { Component, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+
+interface NavItem {
+  label: string;
+  path: string;
+}
+
+@Component({
+  selector: 'app-site-header',
+  imports: [RouterLink, RouterLinkActive],
+  templateUrl: './site-header.html',
+  styleUrl: './site-header.css',
+})
+export class SiteHeader {
+  protected readonly menuOpen = signal(false);
+
+  /** Los enlaces de otras secciones se agregan en sus propios bloques. */
+  protected readonly items: NavItem[] = [{ label: 'Inicio', path: '/' }];
+
+  protected toggle(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  protected close(): void {
+    this.menuOpen.set(false);
+  }
+}

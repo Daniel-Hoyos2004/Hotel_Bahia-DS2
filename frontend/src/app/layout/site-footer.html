@@ -1,0 +1,32 @@
+<footer class="pie">
+  <div class="contenedor pie-grid">
+    <div>
+      <p class="pie-marca">Hotel Bahía</p>
+      <p class="pie-texto">Habitaciones frente al mar, con atención todo el año.</p>
+      <p class="pie-aviso">Proyecto académico ficticio · Universidad del Valle, sede Tuluá.</p>
+    </div>
+    <dl class="versiones" aria-label="Versiones en ejecución">
+      <div>
+        <dt>Frontend</dt>
+        <dd>v{{ config.version }} · <code>{{ config.commit }}</code></dd>
+      </div>
+      <div>
+        <dt>Backend</dt>
+        <dd>
+          @switch (backendState()) {
+            @case ('ok') {
+              v{{ backend()?.version }} · <code>{{ backend()?.commit }}</code>
+            }
+            @case ('loading') {
+              Consultando…
+            }
+            @default {
+              No disponible
+            }
+          }
+        </dd>
+      </div>
+    </dl>
+  </div>
+  <p class="contenedor copia">© {{ year }} Hotel Bahía</p>
+</footer>
