@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!angular.json
+!tsconfig*.json
+!scripts/
+!scripts/**
+!src/
+!src/**
+!public/
+!public/**
+src/app/core/build-info.ts
+**/.env*
+**/*.pem
+**/*.key
