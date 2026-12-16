@@ -6,8 +6,26 @@ export function toIsoDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+const COLOMBIA_OFFSET_MS = -5 * 60 * 60 * 1000; // UTC-5, igual que el backend
+
+/** "Hoy" en Colombia, como lo calcula el backend, sin depender de la zona del navegador. */
 export function todayIso(now: Date = new Date()): string {
-  return toIsoDate(now);
+  return new Date(now.getTime() + COLOMBIA_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function parseUtc(date: string): Date {
+  return new Date(`${date}T00:00:00Z`);
+}
+
+export function nightsBetween(checkIn: string, checkOut: string): number {
+  return Math.round((parseUtc(checkOut).getTime() - parseUtc(checkIn).getTime()) / 86_400_000);
+}
+
+const longDate = new Intl.DateTimeFormat('es-CO', { dateStyle: 'full', timeZone: 'UTC' });
+
+/** "2027-02-10" -> "miércoles, 10 de febrero de 2027" (sin desfase por zona horaria). */
+export function formatDate(date: string): string {
+  return longDate.format(parseUtc(date));
 }
 
 /** Valida la estadía con las mismas reglas del backend. Devuelve el error o null. */

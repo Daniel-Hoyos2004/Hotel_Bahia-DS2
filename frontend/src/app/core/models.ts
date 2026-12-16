@@ -37,3 +37,52 @@ export interface ApiError {
   error?: string;
   message: string | string[];
 }
+
+// ---- Habitaciones y reservas ----
+
+export type RoomStatus = 'AVAILABLE' | 'OCCUPIED' | 'CLEANING' | 'MAINTENANCE';
+export type ReservationStatus = 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+
+/** Habitación física, como la devuelve GET /availability (incluye su tipo). */
+export interface Room {
+  id: number;
+  number: string;
+  floor: number;
+  status: RoomStatus;
+  roomTypeId: number;
+  roomType: Omit<RoomType, 'stay'>;
+}
+
+export interface AvailabilityQuery {
+  checkIn: string;
+  checkOut: string;
+  guests?: number | null;
+  roomTypeId?: number | null;
+}
+
+export interface CreateReservationRequest {
+  roomId: number;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  guestName: string;
+  guestEmail: string;
+}
+
+export interface Reservation {
+  id: number;
+  code: string;
+  roomId: number;
+  room: Room;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  status: ReservationStatus;
+  /** Pesos colombianos; el backend ya incluye recargos de temporada alta. */
+  totalAmount: number;
+  cancellationFee: number;
+  guestName: string;
+  guestEmail: string;
+  createdAt: string;
+  cancelledAt: string | null;
+}

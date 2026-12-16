@@ -91,3 +91,6 @@ main:focus { outline: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.etiqueta-info { background: #dff1f3; color: #0b5a62; }
+.etiqueta-neutro { background: #e6ebef; color: #34475a; }

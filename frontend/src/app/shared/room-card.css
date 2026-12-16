@@ -15,3 +15,5 @@
 .tarifa span { color: var(--texto-suave); }
 .total { margin: 0.25rem 0 0; }
 .nota { display: block; font-size: 0.8rem; color: var(--texto-suave); }
+
+.reservar { margin-top: 0.5rem; align-self: flex-start; }

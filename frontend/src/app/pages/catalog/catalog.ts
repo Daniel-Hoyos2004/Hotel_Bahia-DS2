@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, map, of, switchMap, tap } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { todayIso, validateStay } from '../../core/dates';
@@ -39,6 +39,7 @@ export class Catalog {
   protected readonly error = signal('');
   protected readonly formError = signal('');
   protected readonly hasStay = signal(false);
+  protected readonly stayQuery = signal<Params>({});
 
   constructor() {
     // Lista completa solo para llenar el selector de tipos; si falla, el selector queda vacío.
@@ -61,6 +62,9 @@ export class Catalog {
             maxPrice: filters.maxPrice ?? null,
           });
           this.hasStay.set(!!filters.checkIn && !!filters.checkOut);
+          this.stayQuery.set(
+            paramsFromFilters({ checkIn: filters.checkIn, checkOut: filters.checkOut, guests: filters.guests }),
+          );
           this.status.set('loading');
         }),
         switchMap((filters) =>
