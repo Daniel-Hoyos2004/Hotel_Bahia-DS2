@@ -86,7 +86,7 @@ El cliente se sirve normalmente en [localhost:8080](http://localhost:8080). Ngin
 | SEED_ADMIN_EMAIL, SEED_RECEPTIONIST_EMAIL, SEED_GUEST_EMAIL | Correos de las cuentas iniciales. Cada par requiere su correspondiente SEED_*_PASSWORD configurada en privado. |
 | CORS_ORIGINS | Orígenes permitidos por la configuración de despliegue del servidor. Incluir el origen de Pages sin ruta. |
 | APP_VERSION, GIT_COMMIT | Metadatos de la compilación. Por defecto el cliente lee package.json y Git, con dev si Git no está disponible. |
-| API_URL, PAGES | URL pública HTTPS sin secretos ni /api local. El workflow activa PAGES=true para las rutas con fragmento. |
+| `RENDER_PUBLIC_URL`, `PAGES` | El secreto `RENDER_PUBLIC_URL` aporta la URL HTTPS pública del backend al build de Pages. El workflow activa `PAGES=true` para usar rutas con fragmento. |
 
 No versionar archivos de entorno, credenciales ni claves. Todo valor incluido en Angular puede leerse desde el navegador.
 
@@ -98,10 +98,12 @@ El trabajo de Actions se llama **Frontend**. Ejecuta instalación reproducible, 
 
 ### Publicación
 
-1. Configurar GitHub Pages con fuente GitHub Actions y la variable de repositorio API_URL con la URL HTTPS real suministrada por el equipo. Comprobar CORS en Render.
-2. Al actualizar main, `deploy-frontend.yml` prueba y compila con la base del repositorio. Se publica únicamente `dist/frontend/browser`.
-3. El smoke test exige HTTP 200 en el índice y en commit.txt y compara el contenido con el SHA de Actions. Abrir la dirección emitida por el trabajo deploy, recargar una ruta interna y verificar ambas versiones en el pie.
-4. Para una release aprobada, fechar la sección del changelog, revisar CI y publicar la etiqueta SemVer acordada `vX.Y.Z` sobre el commit integrado. El workflow Release genera ZIP, SHA256SUMS.txt y notas. Verificar los adjuntos y el hash antes de anunciarla.
+1. Configurar GitHub Pages con fuente GitHub Actions. El workflow toma la URL HTTPS del secreto `RENDER_PUBLIC_URL`, compartido con el despliegue del backend; no se necesita configurar una variable `API_URL`.
+2. En Render, incluir el origen del sitio de Pages en `CORS_ORIGINS` (sin la ruta del repositorio) para permitir las llamadas desde el navegador.
+3. Al actualizar main, `deploy-frontend.yml` prueba y compila con la base del repositorio. Se publica únicamente `dist/frontend/browser`.
+4. El workflow Deploy se ejecuta en cada actualización de `main`; para lanzarlo manualmente, abrir **Actions > Deploy > Run workflow** y seleccionar `main`.
+5. El smoke test exige HTTP 200 en el índice y en commit.txt y compara el contenido con el SHA de Actions. Abrir la dirección emitida por el trabajo deploy, recargar una ruta interna y verificar ambas versiones en el pie.
+6. La rúbrica exige al menos tres releases publicadas y la entrega final `v1.0.0`. El repositorio tiene `v0.1.0` y `v0.2.0`; la siguiente release es `v0.3.0` y `v1.0.0` se reserva para la entrega final. Solo después de integrar el commit en `main`, actualizar la fecha y el contenido de su sección en `CHANGELOG.md`, crear y publicar la etiqueta SemVer correspondiente. `release.yml` genera el ZIP, `SHA256SUMS.txt` y las notas; verificar esos adjuntos en GitHub antes de anunciar la versión.
 
 **Direcciones públicas**. El [repositorio](https://github.com/Daniel-Hoyos2004/Hotel_Bahia-DS2) está verificado. No se ha verificado una URL pública de Pages ni de Render para esta entrega. Registrar ambas tras el despliegue.
 

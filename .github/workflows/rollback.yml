@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      packages: read
     env:
       RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
       PUBLIC_URL: ${{ secrets.RENDER_PUBLIC_URL }}
@@ -52,7 +53,7 @@ jobs:
 
           owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
           echo "sha=${sha}" >> "$GITHUB_OUTPUT"
-          echo "image=ghcr.io/${owner}/hotel-bahia-backend:${sha}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${owner}/hotel-bahia-backend" >> "$GITHUB_OUTPUT"
 
       - name: Validar configuración
         shell: bash
@@ -65,17 +66,33 @@ jobs:
           test -n "$IMAGE"
           test -n "$SHA"
 
+      - name: Iniciar sesión en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verificar que la imagen exista
+        shell: bash
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          SHA: ${{ steps.image.outputs.sha }}
+        run: |
+          docker manifest inspect "${IMAGE}:${SHA}" > /dev/null || {
+            echo "No existe la imagen GHCR ${IMAGE}:${SHA}"
+            exit 1
+          }
+
       - name: Redesplegar imagen en Render
         shell: bash
         env:
           IMAGE: ${{ steps.image.outputs.image }}
           SHA: ${{ steps.image.outputs.sha }}
         run: |
-          encoded_image="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "${IMAGE}:${SHA}")"
-          separator='?'
-          if [[ "$RENDER_DEPLOY_HOOK_URL" == *"?"* ]]; then separator='&'; fi
-          curl --fail --show-error --location --request POST \
-            "${RENDER_DEPLOY_HOOK_URL}${separator}imgURL=${encoded_image}"
+          curl --fail-with-body --show-error --location --get \
+            --data-urlencode "imgURL=${IMAGE}:${SHA}" \
+            "$RENDER_DEPLOY_HOOK_URL"
 
       - name: Smoke test
         shell: bash
@@ -83,16 +100,23 @@ jobs:
           SHA: ${{ steps.image.outputs.sha }}
         run: |
           base="${PUBLIC_URL%/}"
-          for attempt in $(seq 1 36); do
-            health_code="$(curl -sS -o /tmp/hotel-health.json -w '%{http_code}' "${base}/health" || true)"
-            if [[ "$health_code" == "200" ]]; then
-              version="$(curl -fsS "${base}/version")"
-              echo "$version"
-              python3 -c 'import json,sys; data=json.load(sys.stdin); sys.exit(0 if data.get("commit")==sys.argv[1] else 1)' "$SHA" <<<"$version"
-              exit $?
+          deadline=$((SECONDS + 360))
+          attempt=0
+          while (( SECONDS < deadline )); do
+            attempt=$((attempt + 1))
+            health_code="$(curl -sS --max-time 5 -o "$RUNNER_TEMP/hotel-health.json" -w '%{http_code}' "${base}/health" || true)"
+            version_code="not checked"
+            if [[ "$health_code" == "200" ]] &&
+              python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); sys.exit(0 if data.get("status")=="ok" and data.get("database")=="up" else 1)' "$RUNNER_TEMP/hotel-health.json"; then
+              version_code="$(curl -sS --max-time 5 -o "$RUNNER_TEMP/hotel-version.json" -w '%{http_code}' "${base}/version" || true)"
+              if [[ "$version_code" == "200" ]] &&
+                python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); sys.exit(0 if data.get("commit")==sys.argv[2] else 1)' "$RUNNER_TEMP/hotel-version.json" "$SHA"; then
+                cat "$RUNNER_TEMP/hotel-version.json"
+                exit 0
+              fi
             fi
-            echo "Intento ${attempt}/36: Render no está listo (HTTP ${health_code:-sin respuesta})"
+            echo "Intento ${attempt}: Render no está listo o aún no sirve el commit esperado (health HTTP ${health_code:-sin respuesta}, version HTTP ${version_code:-sin respuesta})"
             sleep 10
           done
-          echo "El rollback no respondió 200 dentro de 6 minutos"
+          echo "El rollback no confirmó health, base de datos y SHA esperado en 6 minutos"
           exit 1

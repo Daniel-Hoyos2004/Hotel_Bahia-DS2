@@ -11,7 +11,10 @@ Cada push o merge a `main` ejecuta `.github/workflows/deploy.yml`.
 2. La imagen se publica en GHCR con la etiqueta completa del SHA del commit.
 3. Las etiquetas se pasan como `APP_VERSION` y `GIT_COMMIT`.
 4. GitHub llama al Deploy Hook de Render con `imgURL` apuntando al SHA.
-5. GitHub verifica `/health` y `/version`.
+5. GitHub espera hasta confirmar `/health` (incluida la base de datos) y `/version` con el SHA esperado.
+
+El despliegue tambien puede iniciarse desde **Actions > Deploy > Run workflow**.
+Seleccione `main`; la imagen se construye y publica igual que en el despliegue automatico.
 
 El workflow nunca publica la etiqueta `latest`. Render debe usar el nombre
 GHCR configurado para el backend:
@@ -31,11 +34,30 @@ Ingrese una de estas entradas:
 - El SHA completo o abreviado de una imagen publicada.
 - Una etiqueta SemVer como `v0.1.0`.
 
-El workflow obtiene el commit y vuelve a enviar a Render la imagen GHCR que
-corresponde al mismo SHA. A continuacion espera que `/health` responda 200 y
-compara el commit publicado por `/version` con el solicitado.
+El workflow obtiene el commit, verifica que la etiqueta de imagen GHCR exista y
+vuelve a enviar a Render esa imagen. A continuacion espera que `/health` y la
+base de datos esten disponibles, y compara `/version` con el SHA solicitado.
 
 No se usa una etiqueta mutable como `latest` durante el rollback.
+
+## Releases academicas
+
+Las releases publicadas y las propuestas del changelog son estados distintos.
+El repositorio tiene publicadas `v0.1.0` y `v0.2.0`; `v0.3.0` debe ser la
+tercera release, y `v1.0.0` se reserva para la entrega final. No etiquete una
+rama de PR ni cree la etiqueta antes de integrar el commit aprobado en `main`.
+
+Despues de integrar y validar la version:
+
+1. Actualice la fecha y las notas de esa version en `CHANGELOG.md`.
+2. Desde el commit integrado de `main`, cree y publique una etiqueta anotada,
+   por ejemplo `git tag -a v0.3.0 -m "Release v0.3.0"` y
+   `git push origin v0.3.0`.
+3. El workflow Release publica el ZIP, `SHA256SUMS.txt` y las notas. Verifique
+   los tres elementos en GitHub antes de contar la release como entregada.
+
+Repita el procedimiento con `v1.0.0` solo cuando el sistema final y sus
+evidencias de despliegue estén aprobados.
 
 ## Variables y secretos
 
@@ -67,7 +89,7 @@ No se usa una etiqueta mutable como `latest` durante el rollback.
 | Nombre | Uso |
 |---|---|
 | `RENDER_DEPLOY_HOOK_URL` | URL secreta que inicia un despliegue en Render |
-| `RENDER_PUBLIC_URL` | URL publica usada por los smoke tests |
+| `RENDER_PUBLIC_URL` | URL publica del backend. La usa el smoke test y el build de Pages para configurar la API del frontend |
 | `GITHUB_TOKEN` | Token automatico usado para autenticar publicaciones en GHCR |
 
 No almacenar valores reales en archivos, logs, commits o mensajes de chat.
@@ -84,7 +106,8 @@ Realice estos pasos fuera del repositorio justo antes de desplegar:
    `CORS_ORIGINS` y `APP_VERSION` en Render.
 6. Copie el Deploy Hook de Render a `RENDER_DEPLOY_HOOK_URL`.
 7. Configure `RENDER_PUBLIC_URL` con la URL HTTP(s) del servicio.
-8. Cree el monitor externo para `/health`.
+8. Configure `CORS_ORIGINS` en Render para incluir el origen público de GitHub Pages, sin la ruta del repositorio.
+9. Cree el monitor externo para `/health`.
 
 ## Migraciones compatibles hacia atras
 
