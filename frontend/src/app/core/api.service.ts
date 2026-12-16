@@ -34,6 +34,14 @@ export class ApiService {
     return params;
   }
 
+  patch(path: string, body: unknown) {
+    return this.http.patch(this.url(path), body);
+  }
+  pdf(id: number) {
+    return this.http.get(this.url('/reception/reservations/' + id + '/account.pdf'), {
+      responseType: 'blob',
+    });
+  }
   get<T>(path: string) {
     return this.http.get<T>(this.url(path));
   }
