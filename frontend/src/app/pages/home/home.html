@@ -1,22 +1,40 @@
 <section class="hero">
+  <img class="portada" src="images/rooms/portada.jpg" alt="" fetchpriority="high" />
   <div class="contenedor hero-contenido">
     <h1>Despierta con el sonido del mar</h1>
     <p class="hero-texto">
-      Hotel Bahía te recibe con habitaciones luminosas, desayuno frente al agua y una reserva
-      tan tranquila como la marea.
+      Hotel Bahía te recibe con habitaciones luminosas, desayuno frente al agua y una reserva tan
+      tranquila como la marea.
     </p>
-    <form class="buscador" [formGroup]="form" (ngSubmit)="search()" aria-label="Buscar disponibilidad">
+    <form
+      class="buscador"
+      [formGroup]="form"
+      (ngSubmit)="search()"
+      aria-label="Buscar disponibilidad"
+    >
       <div class="campo">
         <label for="h-entrada">Entrada</label>
         <input id="h-entrada" type="date" formControlName="checkIn" [min]="today" />
       </div>
       <div class="campo">
         <label for="h-salida">Salida</label>
-        <input id="h-salida" type="date" formControlName="checkOut" [min]="form.controls.checkIn.value || today" />
+        <input
+          id="h-salida"
+          type="date"
+          formControlName="checkOut"
+          [min]="form.controls.checkIn.value || today"
+        />
       </div>
       <div class="campo">
         <label for="h-huespedes">Huéspedes</label>
-        <input id="h-huespedes" type="number" min="1" max="10" inputmode="numeric" formControlName="guests" />
+        <input
+          id="h-huespedes"
+          type="number"
+          min="1"
+          max="10"
+          inputmode="numeric"
+          formControlName="guests"
+        />
       </div>
       <button class="btn" type="submit">Ver disponibilidad</button>
       @if (formError()) {
@@ -25,7 +43,13 @@
     </form>
     <p class="hero-enlace"><a routerLink="/habitaciones">O explora todas las habitaciones</a></p>
   </div>
-  <svg class="hero-ola" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <svg
+    class="hero-ola"
+    viewBox="0 0 1440 80"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    focusable="false"
+  >
     <path d="M0 40c240 50 480-50 720 0s480 50 720 0v40H0z" fill="#f7fafb" />
   </svg>
 </section>
