@@ -7,6 +7,24 @@ export const routes: Routes = [
     canActivate: [roles('RECEPTIONIST', 'ADMIN')],
     loadComponent: () => import('./staff/workspace').then((m) => m.Workspace),
     children: [
+      {
+        path: 'habitaciones',
+        title: 'Inventario · Hotel Bahía',
+        loadComponent: () => import('./staff/inventory').then((m) => m.Inventory),
+      },
+      {
+        path: 'tipos',
+        canActivate: [roles('ADMIN')],
+        data: { types: true },
+        title: 'Tipos · Hotel Bahía',
+        loadComponent: () => import('./staff/inventory').then((m) => m.Inventory),
+      },
+      {
+        path: 'indicadores',
+        canActivate: [roles('ADMIN')],
+        title: 'Indicadores · Hotel Bahía',
+        loadComponent: () => import('./staff/dashboard').then((m) => m.Dashboard),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'recepcion' },
       {
         path: 'recepcion',
