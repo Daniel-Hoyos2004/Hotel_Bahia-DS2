@@ -34,6 +34,12 @@ export class ApiService {
     return params;
   }
 
+  get<T>(path: string) {
+    return this.http.get<T>(this.url(path));
+  }
+  post<T>(path: string, body: unknown) {
+    return this.http.post<T>(this.url(path), body);
+  }
   getRoomTypes(filters: CatalogFilters = {}): Observable<RoomType[]> {
     return this.http.get<RoomType[]>(this.url('/catalog/room-types'), {
       params: this.params({ ...filters }),
@@ -49,7 +55,9 @@ export class ApiService {
   }
 
   listReservations(status?: ReservationStatus | null): Observable<Reservation[]> {
-    return this.http.get<Reservation[]>(this.url('/reservations'), { params: this.params({ status }) });
+    return this.http.get<Reservation[]>(this.url('/reservations'), {
+      params: this.params({ status }),
+    });
   }
 
   getReservationByCode(code: string): Observable<Reservation> {
