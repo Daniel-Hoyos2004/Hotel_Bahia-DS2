@@ -20,6 +20,7 @@ const apiUrl = (process.env.API_URL || '/api').replace(/\/+$/, '');
 
 const content = `// ARCHIVO GENERADO por scripts/generate-build-info.mjs. No editar ni subir a Git.
 export const BUILD_INFO = {
+  pages: ${process.env.PAGES === "true"},
   version: ${JSON.stringify(version)},
   commit: ${JSON.stringify(commit)},
   apiUrl: ${JSON.stringify(apiUrl)},

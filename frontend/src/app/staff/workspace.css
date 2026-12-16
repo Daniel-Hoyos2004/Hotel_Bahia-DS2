@@ -1,0 +1,152 @@
+.consola {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 3rem);
+  align-items: start;
+}
+.consola aside {
+  background: linear-gradient(155deg, var(--marino), #104554);
+  color: white;
+  border-radius: 18px;
+  padding: 1.3rem;
+  overflow-wrap: anywhere;
+}
+.consola aside small {
+  color: var(--turquesa-claro);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.consola aside h2 {
+  font-size: 1.45rem;
+  color: white;
+  margin: 0.5rem 0 1.6rem;
+}
+.consola nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.consola nav a {
+  color: white;
+  text-decoration: none;
+  padding: 0.7rem;
+  border-radius: 9px;
+}
+.consola nav a:is(:hover, .actual) {
+  background: #dff5f1;
+  color: var(--marino);
+}
+.contenido {
+  min-width: 0;
+}
+.consola h1 {
+  font-size: clamp(2rem, 4vw, 2.7rem);
+}
+.consola fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.consola hr {
+  border: 0;
+  border-top: 1px solid var(--borde);
+  margin: 1.4rem 0;
+}
+.consola .fila {
+  align-items: center;
+}
+.consola input[type='number'] {
+  width: 10rem;
+}
+.consola .campo {
+  font-weight: 600;
+}
+.consola .campo :is(input, select, textarea) {
+  font-weight: 400;
+}
+.tabla {
+  overflow: auto;
+  max-height: 65vh;
+  background: white;
+  border-radius: 12px;
+}
+.tabla table {
+  border-spacing: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tabla :is(th, td) {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  white-space: nowrap;
+}
+.tabla th {
+  position: sticky;
+  left: 0;
+  color: var(--marino);
+  background: var(--arena-claro);
+}
+.tabla thead th {
+  top: 0;
+  z-index: 1;
+}
+.tabla thead th:first-child {
+  z-index: 2;
+}
+@media (max-width: 800px) {
+  .consola {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .consola nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .consola aside h2 {
+    margin-bottom: 0.5rem;
+  }
+  .consola nav a {
+    padding: 0.55rem;
+  }
+  .consola aside {
+    padding: 1rem;
+  }
+}
+.consola .editor {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.metrica {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) minmax(5rem, auto);
+  gap: 1rem;
+  align-items: center;
+  margin-block: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.metrica strong {
+  text-align: right;
+}
+.pista {
+  height: 0.85rem;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e1edee;
+}
+.pista span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #104563, #13968b);
+  border-radius: inherit;
+}
+@media (max-width: 580px) {
+  .metrica {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+  }
+  .metrica .pista {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}
