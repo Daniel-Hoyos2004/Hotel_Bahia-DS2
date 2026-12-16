@@ -1,0 +1,98 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "SHA o etiqueta v* de una imagen existente"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Redesplegar version anterior
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      PUBLIC_URL: ${{ secrets.RENDER_PUBLIC_URL }}
+      IMAGE_TAG: ${{ inputs.image_tag }}
+    steps:
+      - name: Descargar etiquetas y commits
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolver imagen existente
+        id: image
+        shell: bash
+        run: |
+          tag="${IMAGE_TAG}"
+          if [[ "$tag" =~ ^[0-9a-fA-F]{7,40}$ ]]; then
+            sha="$(git rev-parse "${tag}^{commit}" 2>/dev/null || true)"
+          elif [[ "$tag" =~ ^v.+$ ]]; then
+            sha="$(git rev-list -n 1 "$tag")"
+          else
+            echo "La entrada debe ser un SHA o una etiqueta SemVer v*"
+            exit 1
+          fi
+
+          if [[ -z "$sha" ]]; then
+            echo "No se encontro el commit solicitado"
+            exit 1
+          fi
+
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${owner}/hotel-bahia-backend:${sha}" >> "$GITHUB_OUTPUT"
+
+      - name: Validar configuración
+        shell: bash
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          SHA: ${{ steps.image.outputs.sha }}
+        run: |
+          test -n "$RENDER_DEPLOY_HOOK_URL"
+          test -n "$PUBLIC_URL"
+          test -n "$IMAGE"
+          test -n "$SHA"
+
+      - name: Redesplegar imagen en Render
+        shell: bash
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          SHA: ${{ steps.image.outputs.sha }}
+        run: |
+          encoded_image="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$IMAGE")"
+          separator='?'
+          if [[ "$RENDER_DEPLOY_HOOK_URL" == *"?"* ]]; then separator='&'; fi
+          curl --fail --show-error --location --request POST \
+            "${RENDER_DEPLOY_HOOK_URL}${separator}imgURL=${encoded_image}"
+
+      - name: Smoke test
+        shell: bash
+        env:
+          SHA: ${{ steps.image.outputs.sha }}
+        run: |
+          base="${PUBLIC_URL%/}"
+          for attempt in $(seq 1 36); do
+            health_code="$(curl -sS -o /tmp/hotel-health.json -w '%{http_code}' "${base}/health" || true)"
+            if [[ "$health_code" == "200" ]]; then
+              version="$(curl -fsS "${base}/version")"
+              echo "$version"
+              python3 -c 'import json,sys; data=json.load(sys.stdin); sys.exit(0 if data.get("commit")==sys.argv[1] else 1)' "$SHA" <<<"$version"
+              exit $?
+            fi
+            echo "Intento ${attempt}/36: Render no está listo (HTTP ${health_code:-sin respuesta})"
+            sleep 10
+          done
+          echo "El rollback no respondió 200 dentro de 6 minutos"
+          exit 1
