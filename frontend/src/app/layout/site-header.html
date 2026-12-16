@@ -2,8 +2,21 @@
   <div class="contenedor barra">
     <a routerLink="/" class="marca" (click)="close()" aria-label="Hotel Bahía, inicio">
       <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <path d="M2 20c4 0 4-3 7-3s3 3 7 3 4-3 7-3 3 3 7 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-        <path d="M2 26c4 0 4-3 7-3s3 3 7 3 4-3 7-3 3 3 7 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.55" />
+        <path
+          d="M2 20c4 0 4-3 7-3s3 3 7 3 4-3 7-3 3 3 7 3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+        <path
+          d="M2 26c4 0 4-3 7-3s3 3 7 3 4-3 7-3 3 3 7 3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          opacity="0.55"
+        />
         <circle cx="22" cy="9" r="4" fill="currentColor" />
       </svg>
       <span>Hotel Bahía</span>
@@ -32,6 +45,14 @@
               >{{ item.label }}</a
             >
           </li>
+        }
+        @if (session.user(); as u) {
+          @if (u.role === 'GUEST') {
+            <li><a routerLink="/mis-reservas" (click)="close()">Mis reservas</a></li>
+          }
+          <li><button class="btn btn-claro" (click)="close(); session.logout()">Salir</button></li>
+        } @else {
+          <li><a routerLink="/ingresar" (click)="close()">Ingresar</a></li>
         }
       </ul>
     </nav>
