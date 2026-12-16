@@ -50,6 +50,44 @@ describe('AppController (e2e)', () => {
       });
   });
 
+  it('/auth/register and /auth/me', async () => {
+    const email = `guest-${Date.now()}@example.com`;
+    const registered = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ name: 'Usuario Prueba', email, password: 'secret-123' })
+      .expect(201);
+
+    expect(registered.body.user.role).toBe('GUEST');
+
+    await request(app.getHttpServer())
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${registered.body.accessToken}`)
+      .expect(200)
+      .expect((response) => {
+        expect(response.body.email).toBe(email);
+      });
+  });
+
+  it('/auth/login returns a token', async () => {
+    const email = `login-${Date.now()}@example.com`;
+    await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ name: 'Login Prueba', email, password: 'secret-123' })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email, password: 'secret-123' })
+      .expect(200)
+      .expect((response) => {
+        expect(response.body.accessToken).toBeTruthy();
+      });
+  });
+
+  it('/auth/me returns 401 without a token', async () => {
+    await request(app.getHttpServer()).get('/auth/me').expect(401);
+  });
+
   afterEach(async () => {
     await app.close();
   });

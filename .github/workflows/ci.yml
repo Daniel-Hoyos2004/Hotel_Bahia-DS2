@@ -74,6 +74,14 @@ jobs:
       DB_USER: hotel
       DB_PASSWORD: ci_only_throwaway
       DB_NAME: hotel_bahia_ci
+      JWT_SECRET: ci-only-not-a-secret
+      JWT_EXPIRES_IN: 1h
+      SEED_ADMIN_EMAIL: ci-admin@example.com
+      SEED_ADMIN_PASSWORD: ci-admin-password
+      SEED_RECEPTIONIST_EMAIL: ci-receptionist@example.com
+      SEED_RECEPTIONIST_PASSWORD: ci-receptionist-password
+      SEED_GUEST_EMAIL: ci-guest@example.com
+      SEED_GUEST_PASSWORD: ci-guest-password
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
