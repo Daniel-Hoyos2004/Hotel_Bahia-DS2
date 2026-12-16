@@ -1,0 +1,8 @@
+:host { display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1; }
+.skip-link {
+  position: absolute; left: 0.5rem; top: -4rem; z-index: 100;
+  padding: 0.6rem 1rem; background: var(--blanco); color: var(--marino);
+  font-weight: 700; border-radius: var(--radio);
+}
+.skip-link:focus { top: 0.5rem; }

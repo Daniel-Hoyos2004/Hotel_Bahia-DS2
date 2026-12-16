@@ -1,0 +1,24 @@
+<section class="hero">
+  <div class="contenedor hero-contenido">
+    <h1>Despierta con el sonido del mar</h1>
+    <p class="hero-texto">
+      Hotel Bahía te recibe con habitaciones luminosas, desayuno frente al agua y una reserva
+      tan tranquila como la marea.
+    </p>
+  </div>
+  <svg class="hero-ola" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 40c240 50 480-50 720 0s480 50 720 0v40H0z" fill="#f7fafb" />
+  </svg>
+</section>
+
+<section class="contenedor destacados" aria-labelledby="titulo-destacados">
+  <h2 id="titulo-destacados">Una estadía pensada para descansar</h2>
+  <ul class="destacados-lista">
+    @for (item of highlights; track item.title) {
+      <li>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.text }}</p>
+      </li>
+    }
+  </ul>
+</section>

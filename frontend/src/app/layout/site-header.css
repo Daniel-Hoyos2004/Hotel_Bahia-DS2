@@ -1,0 +1,34 @@
+.cabecera { position: sticky; top: 0; z-index: 50; background: var(--marino); color: var(--blanco); }
+.barra { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.marca {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--serif); font-size: 1.4rem; font-weight: 600;
+  color: var(--blanco); text-decoration: none;
+}
+.marca-icono { width: 32px; height: 32px; color: var(--turquesa-claro); }
+
+.menu ul { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.menu a {
+  display: block; padding: 0.6rem 0.9rem; color: var(--blanco); text-decoration: none;
+  border-radius: var(--radio); font-weight: 500;
+}
+.menu a:hover { background: var(--marino-2); }
+.menu a.activo { background: var(--marino-2); box-shadow: inset 0 -3px 0 var(--turquesa-claro); }
+
+.menu-boton {
+  display: none; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  background: transparent; border: 2px solid var(--turquesa-claro); border-radius: var(--radio);
+  align-items: center; justify-content: center;
+}
+.menu-barras, .menu-barras::before, .menu-barras::after {
+  display: block; width: 20px; height: 2px; background: var(--blanco); content: ''; position: relative;
+}
+.menu-barras::before { position: absolute; top: -6px; }
+.menu-barras::after { position: absolute; top: 6px; }
+
+@media (max-width: 760px) {
+  .menu-boton { display: inline-flex; }
+  .menu { display: none; position: absolute; inset: 64px 0 auto 0; background: var(--marino); padding: 0.5rem 1rem 1rem; border-top: 1px solid var(--marino-2); }
+  .menu.abierto { display: block; }
+  .menu ul { flex-direction: column; }
+}

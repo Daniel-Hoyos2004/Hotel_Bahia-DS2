@@ -1,1 +1,93 @@
-/* You can add global styles to this file, and also import other style files */
+/* Identidad costera: marino, turquesa, blanco y arena. Sin fuentes externas. */
+:root {
+  --marino: #0b2545;
+  --marino-2: #13315c;
+  --turquesa: #0f7c86;
+  --turquesa-claro: #7fd1d6;
+  --arena: #e9dcc3;
+  --arena-claro: #f4ede0;
+  --blanco: #ffffff;
+  --fondo: #f7fafb;
+  --texto: #1b2a3a;
+  --texto-suave: #4b5d6e;
+  --borde: #d5dee4;
+  --error: #a4262c;
+  --error-fondo: #fdecea;
+  --ok: #1d6b45;
+  --ok-fondo: #e4f4ea;
+  --aviso: #8a5a00;
+  --aviso-fondo: #fff3d6;
+  --radio: 10px;
+  --sombra: 0 6px 24px rgba(11, 37, 69, 0.12);
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ancho: 1120px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--texto);
+  background: var(--fondo);
+}
+h1, h2, h3 { font-family: var(--serif); color: var(--marino); line-height: 1.2; margin: 0 0 0.5em; font-weight: 600; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+h3 { font-size: 1.25rem; }
+p { margin: 0 0 1em; max-width: 70ch; }
+img { max-width: 100%; display: block; }
+a { color: var(--turquesa); }
+
+:focus-visible { outline: 3px solid var(--turquesa); outline-offset: 2px; border-radius: 4px; }
+main:focus { outline: none; }
+
+.contenedor { width: min(100% - 2rem, var(--ancho)); margin-inline: auto; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; padding: 0.6rem 1.2rem;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  border: 2px solid transparent; border-radius: var(--radio);
+  background: var(--turquesa); color: var(--blanco);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.btn:hover { background: #0b6770; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-secundario { background: transparent; color: var(--marino); border-color: var(--marino); }
+.btn-secundario:hover { background: var(--marino); color: var(--blanco); }
+.btn-claro { background: var(--arena); color: var(--marino); }
+.btn-claro:hover { background: #dccaa4; }
+
+/* Formularios */
+.campo { display: flex; flex-direction: column; gap: 0.3rem; }
+.campo label { font-weight: 600; font-size: 0.9rem; color: var(--marino); }
+.campo input, .campo select, .campo textarea {
+  min-height: 44px; padding: 0.5rem 0.75rem; font: inherit; color: var(--texto);
+  background: var(--blanco); border: 1.5px solid var(--borde); border-radius: var(--radio);
+}
+.campo input:focus-visible, .campo select:focus-visible { border-color: var(--turquesa); }
+.campo .ayuda { font-size: 0.82rem; color: var(--texto-suave); }
+.campo .error-campo { font-size: 0.85rem; color: var(--error); }
+
+/* Etiquetas de estado */
+.etiqueta {
+  display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 700; background: var(--arena-claro); color: var(--marino);
+}
+.etiqueta-ok { background: var(--ok-fondo); color: var(--ok); }
+.etiqueta-aviso { background: var(--aviso-fondo); color: var(--aviso); }
+.etiqueta-error { background: var(--error-fondo); color: var(--error); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
