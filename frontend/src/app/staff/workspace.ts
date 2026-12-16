@@ -62,6 +62,11 @@ export class Feedback {
         <a routerLink="recepcion" routerLinkActive="actual">Reservas</a>
         <a routerLink="calendario" routerLinkActive="actual">Calendario</a>
         <a routerLink="dotacion" routerLinkActive="actual">Dotación</a>
+        <a routerLink="habitaciones" routerLinkActive="actual">Habitaciones</a>
+        @if (session.admin()) {
+          <a routerLink="tipos" routerLinkActive="actual">Tipos</a
+          ><a routerLink="indicadores" routerLinkActive="actual">Indicadores</a>
+        }
       </nav>
     </aside>
     <div class="contenido"><router-outlet /></div>

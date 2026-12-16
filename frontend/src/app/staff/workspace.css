@@ -112,3 +112,41 @@
     padding: 1rem;
   }
 }
+.consola .editor {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.metrica {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) minmax(5rem, auto);
+  gap: 1rem;
+  align-items: center;
+  margin-block: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.metrica strong {
+  text-align: right;
+}
+.pista {
+  height: 0.85rem;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e1edee;
+}
+.pista span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #104563, #13968b);
+  border-radius: inherit;
+}
+@media (max-width: 580px) {
+  .metrica {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+  }
+  .metrica .pista {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}
