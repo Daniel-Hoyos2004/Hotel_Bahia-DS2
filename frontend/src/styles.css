@@ -94,3 +94,12 @@ main:focus { outline: none; }
 
 .etiqueta-info { background: #dff1f3; color: #0b5a62; }
 .etiqueta-neutro { background: #e6ebef; color: #34475a; }
+
+.estancia {padding-block:clamp(1.6rem,5vw,4rem)}
+.panel {background:white;border:1px solid var(--borde);border-radius:16px;padding:clamp(1rem,3vw,1.6rem);margin-block:1rem;overflow-wrap:anywhere}
+.acceso {display:grid;gap:1rem;max-width:29rem;margin:auto;box-shadow:var(--sombra);border-top:5px solid var(--turquesa)}
+.acceso h1 {font-size:2.25rem;margin:0}
+.acceso .etiqueta {justify-self:start}
+.fila {display:flex;flex-wrap:wrap;align-items:center;gap:.85rem;justify-content:space-between}
+.campo,.campo input,.campo select {min-width:0;max-width:100%}
+[role=alert] {color:var(--error)}
