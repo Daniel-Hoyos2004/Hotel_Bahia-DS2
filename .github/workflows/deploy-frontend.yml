@@ -1,0 +1,75 @@
+name: Frontend Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hotel-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:ci
+      - name: Compilar para Pages
+        env:
+          API_URL: ${{ vars.API_URL }}
+          GIT_COMMIT: ${{ github.sha }}
+          REPOSITORY: ${{ github.event.repository.name }}
+          PAGES: 'true'
+        run: |
+          node -e "const u=new URL(process.env.API_URL); if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash) throw Error('API_URL debe ser una URL pública HTTPS sin credenciales ni parámetros')"
+          npm run build -- --base-href "/$REPOSITORY/"
+          printf '%s' "$GIT_COMMIT" > dist/frontend/browser/commit.txt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist/frontend/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Comprobar HTTP 200 y el commit del sitio
+        env:
+          SITE: ${{ steps.pages.outputs.page_url }}
+          EXPECTED: ${{ github.sha }}
+        run: |
+          set -eu
+          for attempt in {1..12}; do
+            root="${SITE%/}/"
+            if [ "$(curl -sS --max-time 15 -o index.html -w '%{http_code}' "${root}?rev=$EXPECTED")" = 200 ] &&
+               grep -q '<app-root' index.html &&
+               [ "$(curl -sS --max-time 15 -o revision -w '%{http_code}' "${root}commit.txt?rev=$EXPECTED")" = 200 ] &&
+               [ "$(cat revision)" = "$EXPECTED" ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'No se pudo verificar el commit publicado' >&2
+          exit 1
