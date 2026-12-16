@@ -1,0 +1,124 @@
+<h1>Recepción</h1>
+<app-feedback [task]="this" />
+<fieldset [disabled]="busy()">
+  @if (selected(); as r) {
+    <button class="btn btn-secundario" (click)="load()">← Volver a reservas</button>
+    <section class="panel">
+      <div class="fila">
+        <h2>{{ r.guestName }}</h2>
+        <app-status-badge [status]="r.status" />
+      </div>
+      <p>
+        Habitación {{ r.room.number }} · {{ r.guests }} personas · {{ r.checkIn }} →
+        {{ r.checkOut }}
+      </p>
+      <div class="fila">
+        <a [routerLink]="['/reservas', r.code]">Ver reserva {{ r.code }}</a>
+        @if (r.status === 'CONFIRMED') {
+          <button class="btn" (click)="open(r.id, 'check-in')">Registrar entrada</button>
+        }
+        @if (r.status === 'IN_PROGRESS') {
+          <button class="btn" (click)="open(r.id, 'check-out')">Registrar salida</button>
+        }
+      </div>
+      @if (r.status === 'CONFIRMED' || r.status === 'IN_PROGRESS') {
+        <hr />
+        <div class="fila">
+          <label class="campo"
+            >Trasladar a<select [(ngModel)]="destination">
+              <option [ngValue]="0">Selecciona habitación</option>
+              @for (room of rooms(); track room.id) {
+                <option [ngValue]="room.id">{{ room.number }} · {{ room.roomType.name }}</option>
+              }
+            </select></label
+          >
+          <button
+            class="btn btn-secundario"
+            [disabled]="!destination"
+            (click)="open(r.id, 'change-room')"
+          >
+            Cambiar habitación
+          </button>
+        </div>
+        <small>La disponibilidad para toda la estancia se valida al cambiar.</small>
+      }
+      @if (r.status === 'IN_PROGRESS') {
+        <hr />
+        <h3>Minibar</h3>
+        @if (items().length) {
+          <div class="fila">
+            <label class="campo"
+              >Producto<select [(ngModel)]="product">
+                <option [ngValue]="0">Elige un producto</option>
+                @for (item of items(); track item.id) {
+                  <option [ngValue]="item.supplyItemId">
+                    {{ item.name }} · {{ item.unitPrice | cop }} ({{ item.quantity }})
+                  </option>
+                }
+              </select></label
+            >
+            <label class="campo"
+              >Cantidad<input [(ngModel)]="quantity" type="number" min="1"
+            /></label>
+            <button
+              class="btn"
+              [disabled]="!product || quantity < 1 || quantity % 1 !== 0"
+              (click)="open(r.id, 'consumptions')"
+            >
+              Cargar consumo
+            </button>
+          </div>
+        } @else {
+          <p>Sin existencias de minibar.</p>
+        }
+      }
+    </section>
+    @if (account(); as a) {
+      <section class="panel">
+        <h2>Cuenta · {{ a.code }}</h2>
+        <p class="fila">
+          Alojamiento · {{ a.nights }} noches <strong>{{ a.lodgingTotal | cop }}</strong>
+        </p>
+        @for (c of a.charges; track c.id) {
+          <p class="fila">
+            {{ c.quantity }} × {{ c.description }} <span>{{ c.amount | cop }}</span>
+          </p>
+        }
+        <p class="fila">
+          Consumos <strong>{{ a.chargesTotal | cop }}</strong>
+        </p>
+        <hr />
+        <h3 class="fila">
+          Total <span>{{ a.grandTotal | cop }}</span>
+        </h3>
+        <button class="btn" (click)="download(r)">Descargar cuenta PDF</button>
+      </section>
+    }
+  } @else {
+    <div class="fila">
+      <label class="campo"
+        >Estado<select [(ngModel)]="status" (change)="load()">
+          <option [ngValue]="null">Todas las reservas</option>
+          @for (s of statuses; track s) {
+            <option [ngValue]="s">{{ labels[s] }}</option>
+          }
+        </select></label
+      ><button class="btn btn-secundario" (click)="load()">Actualizar</button>
+    </div>
+    @for (row of list(); track row.id) {
+      <div class="panel fila">
+        <div>
+          <strong>{{ row.guestName }} · {{ row.room.number }}</strong
+          ><br />{{ row.checkIn }} → {{ row.checkOut }}
+        </div>
+        <app-status-badge [status]="row.status" /><button class="btn" (click)="open(row.id)">
+          Abrir {{ row.code }}
+        </button>
+      </div>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p>Sin reservas para este filtro.</p>
+      }
+    }
+  }
+</fieldset>
