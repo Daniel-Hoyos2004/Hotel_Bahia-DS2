@@ -25,22 +25,20 @@ ghcr.io/<propietario>/hotel-bahia-backend:<SHA>
 
 La URL publica debe almacenarse en el secreto `RENDER_PUBLIC_URL`.
 
-## URLs y estado verificados
+## URLs, CORS y estado verificados
 
-Comprobado el 2026-12-16 sobre el commit `20a8057de9cccfb3ccd9a3737e2f90e0ab603a91`:
+Comprobado el 2026-12-16 sobre el commit `e62ea789ba0b4ef209959461037e0205ed274c56`:
 
-- Frontend: <https://daniel-hoyos2004.github.io/Hotel_Bahia-DS2/> (HTTP 200).
+- Frontend: <https://daniel-hoyos2004.github.io/Hotel_Bahia-DS2/> (HTTP 200; `commit.txt` = `20a8057de9cccfb3ccd9a3737e2f90e0ab603a91`).
 - Backend: <https://hotel-bahia-backend-ghcr.onrender.com>.
 - `/health`: HTTP 200, `status=ok` y `database=up`.
-- `/version`: `commit` coincide con el SHA indicado.
+- `/version`: `commit` = `e62ea789ba0b4ef209959461037e0205ed274c56`.
 - `/metrics`: responde en formato Prometheus con métricas de Node y HTTP.
 
-La respuesta del backend a `/health` y `/version`, enviada con el origen
-`https://daniel-hoyos2004.github.io`, no incluye `Access-Control-Allow-Origin`.
-El servicio y los endpoints responden, pero el acceso desde el navegador no
-está confirmado: revise `CORS_ORIGINS` en Render y permita exactamente ese
-origen, sin `/Hotel_Bahia-DS2/`. El valor efectivo de la variable requiere
-acceso al dashboard de Render.
+Con `Origin: https://daniel-hoyos2004.github.io`, `/health` y `/version`
+devuelven `Access-Control-Allow-Origin` con ese valor exacto. El preflight
+`OPTIONS /health` devuelve HTTP 204 y permite los métodos y encabezados
+solicitados. Un origen no autorizado no recibe `Access-Control-Allow-Origin`.
 
 ## Rollback manual
 
