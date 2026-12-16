@@ -5,14 +5,14 @@ Sistema académico de gestión de un hotel costero ficticio. Universidad del Val
 Los huéspedes consultan disponibilidad, comparan precios en COP y gestionan sus reservas. Recepción gestiona estancias, cuentas y dotación. Administración mantiene el inventario y consulta indicadores.
 
 - [Arquitectura y decisiones](docs/arquitectura.md) · [Contrato HTTP](docs/api.md)
-- [Historial](CHANGELOG.md) · [Operación de Nicolle](docs/operacion.md) (disponible al integrar la rama `docs/operations`).
+- [Historial](CHANGELOG.md) · [Operación y despliegue](docs/operacion.md).
 - [PR del equipo](https://github.com/Daniel-Hoyos2004/Hotel_Bahia-DS2/pulls) · [Ejecuciones de CI](https://github.com/Daniel-Hoyos2004/Hotel_Bahia-DS2/actions)
 
-## Estado de integración
+## Estado de despliegue
 
-Esta documentación acompaña la serie de PR del frontend. El inventario, el catálogo y las reservas provienen de Daniel. Autenticación y autorización dependen de #18, #20 y #22. Dotación, recepción y dashboard requieren los módulos de Nicolle. La aplicación Angular puede compilar antes de integrar esas ramas. Las operaciones privadas requieren un backend compatible.
-
-Para probar antes de la integración, usar una copia separada de la rama `feat/dashboard-module` para el servidor y esta rama para el cliente. Se verificaron los contratos sobre el commit `261fa23` de esa rama. No sustituir el backend de la rama de trabajo ni mezclar sus migraciones con una base compartida.
+El frontend y el backend están publicados. Las URLs y la comprobación de sus
+endpoints se registraron el 2026-12-16; la integración desde navegador todavía
+requiere confirmar CORS en Render (ver [operación](docs/operacion.md)).
 
 ## Prueba rápida sin backend
 
@@ -94,7 +94,7 @@ No versionar archivos de entorno, credenciales ni claves. Todo valor incluido en
 
 En `frontend/` ejecutar `npm run lint`, `npm run test:ci` y `npm run build`. Las pruebas usan Vitest y jsdom. En `backend/` ejecutar `npm run lint`, `npm test`, `npm run test:e2e` y `npm run build`. Reservar una base desechable para las pruebas e2e.
 
-El trabajo de Actions se llama **Frontend**. Ejecuta instalación reproducible, lint, pruebas y compilación en Node 24. Cada cambio requiere issue, rama temática, Conventional Commits, PR con Closes y revisión de otro integrante. Integrar las PR apiladas desde la base y comprobar su destino e issues tras cada fusión.
+El workflow de Actions **Frontend Pages** ejecuta instalación reproducible, lint, pruebas y compilación en Node 24. Cada cambio requiere issue, rama temática, Conventional Commits, PR con Closes y revisión de otro integrante.
 
 ### Publicación
 
@@ -105,7 +105,13 @@ El trabajo de Actions se llama **Frontend**. Ejecuta instalación reproducible, 
 5. El smoke test exige HTTP 200 en el índice y en commit.txt y compara el contenido con el SHA de Actions. Abrir la dirección emitida por el trabajo deploy, recargar una ruta interna y verificar ambas versiones en el pie.
 6. La rúbrica exige al menos tres releases publicadas y la entrega final `v1.0.0`. El repositorio tiene `v0.1.0` y `v0.2.0`; la siguiente release es `v0.3.0` y `v1.0.0` se reserva para la entrega final. Solo después de integrar el commit en `main`, actualizar la fecha y el contenido de su sección en `CHANGELOG.md`, crear y publicar la etiqueta SemVer correspondiente. `release.yml` genera el ZIP, `SHA256SUMS.txt` y las notas; verificar esos adjuntos en GitHub antes de anunciar la versión.
 
-**Direcciones públicas**. El [repositorio](https://github.com/Daniel-Hoyos2004/Hotel_Bahia-DS2) está verificado. No se ha verificado una URL pública de Pages ni de Render para esta entrega. Registrar ambas tras el despliegue.
+**Direcciones públicas verificadas (2026-12-16)**:
+
+- [Frontend en GitHub Pages](https://daniel-hoyos2004.github.io/Hotel_Bahia-DS2/). La página devuelve HTTP 200 y `commit.txt` corresponde al commit `20a8057de9cccfb3ccd9a3737e2f90e0ab603a91`.
+- [Backend en Render](https://hotel-bahia-backend-ghcr.onrender.com). `/health` devuelve `{"status":"ok","database":"up"}` y `/version` devuelve el mismo SHA.
+- **CORS pendiente de confirmar/configurar en Render**: las respuestas de `/health` y `/version` no incluyen `Access-Control-Allow-Origin` para `https://daniel-hoyos2004.github.io`. Hasta corregirlo, no se debe dar por verificada la conexión del navegador con la API. Consulta [operación](docs/operacion.md).
+
+El [repositorio](https://github.com/Daniel-Hoyos2004/Hotel_Bahia-DS2) es el origen del código y de las releases.
 
 ## Créditos y asistencia de IA
 

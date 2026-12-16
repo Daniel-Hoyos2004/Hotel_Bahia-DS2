@@ -1,6 +1,6 @@
 # Changelog
 
-Cambios relevantes según [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/). Las secciones propuestas sirven para planificar entregas y no confirman publicaciones.
+Cambios relevantes según [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/). Las versiones publicadas indican su fecha; las propuestas aún no son releases.
 
 ## [Sin publicar]
 
@@ -9,16 +9,23 @@ Cambios relevantes según [Keep a Changelog](https://keepachangelog.com/es-ES/1.
 
 ## [v1.0.0] — Propuesta sin publicar
 
-### Añadido
-- Despliegue en GitHub Pages con verificación del commit, Docker multietapa y guía de operación y sustentación.
+### Pendiente de cierre
+- Confirmar CORS desde el navegador después de configurar `CORS_ORIGINS` en Render.
+- Actualizar las notas y la fecha con las evidencias finales antes de etiquetar.
 
 ## [v0.3.0] — Propuesta sin publicar
 
 ### Añadido
-- Sesión JWT, reservas propias y permisos.
-- Recepción, cuenta PDF, consumos, dotación, inventario e indicadores.
+- Publicación de la imagen del backend en GHCR y despliegue de Render por SHA.
+- Workflow manual de rollback a una imagen identificada por SHA o etiqueta SemVer.
+- Ejecución manual del despliegue del backend.
 
-## [v0.2.0] — Propuesta sin publicar
+### Corregido
+- Codificación del parámetro `imgURL` enviado al Deploy Hook de Render.
+- Build y publicación de Pages usando la URL pública configurada del backend.
+- Smoke tests que comprueban estado de la base de datos y SHA desplegado; el rollback comprueba también la existencia de la imagen en GHCR.
+
+## [v0.2.0] — 2026-12-16
 
 ### Añadido
 - Cliente Angular, catálogo, disponibilidad y flujo de reserva.
