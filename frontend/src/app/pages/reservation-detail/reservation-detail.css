@@ -1,0 +1,18 @@
+.pagina { display: grid; gap: 1.25rem; max-width: 760px; padding: 2.5rem 0 0; }
+.cabecera-reserva { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.codigo-etiqueta { margin: 0; font-size: 0.9rem; color: var(--texto-suave); }
+.codigo { margin: 0; letter-spacing: 0.04em; }
+.guarda { margin: 0.25rem 0 0; color: var(--texto-suave); }
+.panel { padding: 1.25rem; background: var(--blanco); border: 1px solid var(--borde); border-radius: 14px; }
+.panel h2 { font-size: 1.3rem; }
+.datos { display: grid; gap: 0.5rem; margin: 0; }
+.datos div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--borde); }
+.datos dt { color: var(--texto-suave); }
+.datos dd { margin: 0; font-weight: 600; }
+.datos .total { border-bottom: 0; font-size: 1.15rem; }
+.datos .total dd { font-family: var(--serif); font-size: 1.4rem; color: var(--marino); }
+.politica { background: var(--arena-claro); border-color: var(--arena); }
+.politica p { margin: 0; }
+.aviso { margin: 0; padding: 0.6rem 0.9rem; color: var(--error); background: var(--error-fondo); border-radius: var(--radio); font-weight: 600; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.cancelar { border-color: #e7b6b9; background: var(--error-fondo); }

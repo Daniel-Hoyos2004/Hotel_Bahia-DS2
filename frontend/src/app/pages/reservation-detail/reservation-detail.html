@@ -1,0 +1,82 @@
+<div class="contenedor pagina">
+  @switch (state()) {
+    @case ('loading') {
+      <app-state-message kind="loading" title="Buscando tu reserva…" />
+    }
+    @case ('error') {
+      <app-state-message kind="error" title="No encontramos la reserva" [text]="loadError()">
+        <a class="btn btn-secundario" routerLink="/reservas">Probar con otro código</a>
+      </app-state-message>
+    }
+    @default {
+      @if (reservation(); as r) {
+        <header class="cabecera-reserva">
+          <div>
+            <p class="codigo-etiqueta">Código de reserva</p>
+            <h1 class="codigo">{{ r.code }}</h1>
+            <p class="guarda">Guarda este código: lo necesitas para consultar o cancelar tu reserva.</p>
+          </div>
+          <app-status-badge [status]="r.status" />
+        </header>
+
+        <section class="panel" aria-labelledby="t-detalle">
+          <h2 id="t-detalle">Detalle</h2>
+          <dl class="datos">
+            <div><dt>Huésped</dt><dd>{{ r.guestName }} · {{ r.guestEmail }}</dd></div>
+            <div><dt>Habitación</dt><dd>{{ r.room.number }} · {{ r.room.roomType.name }}, piso {{ r.room.floor }}</dd></div>
+            <div><dt>Entrada</dt><dd>{{ formatDate(r.checkIn) }}, desde las 15:00</dd></div>
+            <div><dt>Salida</dt><dd>{{ formatDate(r.checkOut) }}</dd></div>
+            <div><dt>Estadía</dt><dd>{{ nights() }} {{ nights() === 1 ? 'noche' : 'noches' }} · {{ r.guests }} {{ r.guests === 1 ? 'huésped' : 'huéspedes' }}</dd></div>
+            <div class="total"><dt>Total</dt><dd>{{ r.totalAmount | cop }}</dd></div>
+            @if (r.status === 'CANCELLED') {
+              <div>
+                <dt>Cargo por cancelación</dt>
+                <dd>{{ r.cancellationFee > 0 ? (r.cancellationFee | cop) + ' (primera noche)' : 'Sin costo' }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        <section class="panel politica" aria-labelledby="t-politica">
+          <h2 id="t-politica">Política de cancelación</h2>
+          <p>
+            La cancelación es gratuita hasta el <strong>{{ deadline() }}</strong>, es decir, 48 horas antes de las 15:00
+            del día de entrada. Después se cobra la primera noche.
+          </p>
+        </section>
+
+        @if (actionError()) {
+          <p class="aviso" role="alert">{{ actionError() }}</p>
+        }
+
+        @if (canConfirm() || canCancel()) {
+          <div class="acciones">
+            @if (canConfirm()) {
+              <button class="btn" type="button" [disabled]="busy()" (click)="confirm()">Confirmar reserva</button>
+            }
+            @if (canCancel() && !confirmingCancel()) {
+              <button class="btn btn-secundario" type="button" [disabled]="busy()" (click)="askCancel()">Cancelar reserva</button>
+            }
+          </div>
+        }
+
+        @if (confirmingCancel()) {
+          <section class="panel cancelar" role="alertdialog" aria-labelledby="t-cancelar">
+            <h2 id="t-cancelar">¿Seguro que quieres cancelar?</h2>
+            @if (freeNow()) {
+              <p>Estás dentro del plazo: <strong>la cancelación no tiene costo</strong>.</p>
+            } @else {
+              <p>El plazo gratuito terminó: se cobrará <strong>la primera noche</strong> de tu estadía.</p>
+            }
+            <div class="acciones">
+              <button class="btn" type="button" [disabled]="busy()" (click)="cancel()">
+                {{ busy() ? 'Cancelando…' : 'Sí, cancelar reserva' }}
+              </button>
+              <button class="btn btn-secundario" type="button" [disabled]="busy()" (click)="keep()">Mantener reserva</button>
+            </div>
+          </section>
+        }
+      }
+    }
+  }
+</div>

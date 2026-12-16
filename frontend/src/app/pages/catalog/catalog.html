@@ -73,7 +73,7 @@
           </p>
           <ul class="rejilla">
             @for (room of rooms(); track room.id) {
-              <li><app-room-card [room]="room" /></li>
+              <li><app-room-card [room]="room" [stayQuery]="stayQuery()" /></li>
             }
           </ul>
         }

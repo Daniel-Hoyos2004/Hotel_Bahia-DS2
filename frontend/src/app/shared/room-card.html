@@ -35,5 +35,8 @@
         </p>
       }
     </div>
+    @if (!soldOut()) {
+      <a class="btn reservar" routerLink="/reservar" [queryParams]="reserveQuery()">Reservar</a>
+    }
   </div>
 </article>

@@ -19,6 +19,7 @@ export class SiteHeader {
   protected readonly items: NavItem[] = [
     { label: 'Inicio', path: '/' },
     { label: 'Habitaciones', path: '/habitaciones' },
+    { label: 'Consultar reserva', path: '/reservas' },
   ];
 
   protected toggle(): void {
