@@ -1,6 +1,8 @@
 import { Test } from '@nestjs/testing';
 import { AvailabilityController } from './availability.controller.js';
 import { AvailabilityService } from './availability.service.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 
 describe('AvailabilityController', () => {
   let controller: AvailabilityController;
@@ -11,7 +13,12 @@ describe('AvailabilityController', () => {
     const module = await Test.createTestingModule({
       controllers: [AvailabilityController],
       providers: [{ provide: AvailabilityService, useValue: service }],
-    }).compile();
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(RolesGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
     controller = module.get(AvailabilityController);
   });
 

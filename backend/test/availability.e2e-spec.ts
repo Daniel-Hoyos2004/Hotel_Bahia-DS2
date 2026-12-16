@@ -36,12 +36,14 @@ describe('Disponibilidad y catálogo (RF-01, RF-02)', () => {
   let dataSource: DataSource;
   let baseUrl: string;
   let room: RoomDto;
+  let guestToken: string;
+  let adminToken: string;
 
   const cleanup = () =>
     dataSource.query('DELETE FROM reservations WHERE guest_email = $1', [TEST_EMAIL]);
 
   const reserve = (checkIn: string, checkOut: string) =>
-    request(baseUrl).post('/reservations').send({
+    request(baseUrl).post('/reservations').set('Authorization', `Bearer ${guestToken}`).send({
       roomId: room.id,
       checkIn,
       checkOut,
@@ -72,7 +74,20 @@ describe('Disponibilidad y catálogo (RF-01, RF-02)', () => {
     baseUrl = await app.getUrl();
     dataSource = app.get(DataSource);
 
-    const response = await request(baseUrl).get('/rooms');
+    const guestLogin = await request(baseUrl).post('/auth/login').send({
+      email: process.env.SEED_GUEST_EMAIL,
+      password: process.env.SEED_GUEST_PASSWORD,
+    });
+    guestToken = guestLogin.body.accessToken;
+    const adminLogin = await request(baseUrl).post('/auth/login').send({
+      email: process.env.SEED_ADMIN_EMAIL,
+      password: process.env.SEED_ADMIN_PASSWORD,
+    });
+    adminToken = adminLogin.body.accessToken;
+
+    const response = await request(baseUrl)
+      .get('/rooms')
+      .set('Authorization', `Bearer ${adminToken}`);
     const found = (response.body as RoomDto[]).find((item) => item.number === '101');
     if (!found) {
       throw new Error('Falta la habitación 101 de la semilla');
@@ -136,11 +151,17 @@ describe('Disponibilidad y catálogo (RF-01, RF-02)', () => {
     const checkOut = daysFromToday(332);
     expect(await availableRoomIds(checkIn, checkOut)).toContain(room.id);
 
-    await request(baseUrl).patch(`/rooms/${room.id}`).send({ status: 'MAINTENANCE' });
+    await request(baseUrl)
+      .patch(`/rooms/${room.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'MAINTENANCE' });
     try {
       expect(await availableRoomIds(checkIn, checkOut)).not.toContain(room.id);
     } finally {
-      await request(baseUrl).patch(`/rooms/${room.id}`).send({ status: 'AVAILABLE' });
+      await request(baseUrl)
+        .patch(`/rooms/${room.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ status: 'AVAILABLE' });
     }
   });
 
@@ -153,6 +174,7 @@ describe('Disponibilidad y catálogo (RF-01, RF-02)', () => {
 
     const response = await request(baseUrl)
       .get('/availability/calendar')
+      .set('Authorization', `Bearer ${adminToken}`)
       .query({ month: checkIn.slice(0, 7) });
     expect(response.status).toBe(200);
 
@@ -163,7 +185,10 @@ describe('Disponibilidad y catálogo (RF-01, RF-02)', () => {
   });
 
   it('rechaza consultas con datos inválidos', async () => {
-    const badMonth = await request(baseUrl).get('/availability/calendar').query({ month: '2027-13' });
+    const badMonth = await request(baseUrl)
+      .get('/availability/calendar')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .query({ month: '2027-13' });
     expect(badMonth.status).toBe(400);
 
     const badDates = await request(baseUrl)
