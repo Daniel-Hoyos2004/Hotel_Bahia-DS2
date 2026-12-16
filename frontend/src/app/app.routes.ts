@@ -1,6 +1,24 @@
+import { roles } from './core/session';
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
+  {
+    path: 'ingresar',
+    title: 'Ingresar · Hotel Bahía',
+    loadComponent: () => import('./pages/access').then((m) => m.Access),
+  },
+  {
+    path: 'registro',
+    title: 'Registro · Hotel Bahía',
+    loadComponent: () => import('./pages/access').then((m) => m.Access),
+  },
+  { path: 'denegado', loadComponent: () => import('./pages/access').then((m) => m.Denied) },
+  {
+    path: 'mis-reservas',
+    canActivate: [roles('GUEST')],
+    title: 'Mis reservas · Hotel Bahía',
+    loadComponent: () => import('./pages/mine').then((m) => m.Mine),
+  },
   {
     path: '',
     pathMatch: 'full',
@@ -14,19 +32,24 @@ export const routes: Routes = [
   },
   {
     path: 'reservar',
+    canActivate: [roles('GUEST')],
     title: 'Reservar · Hotel Bahía',
     loadComponent: () => import('./pages/reserve/reserve').then((m) => m.Reserve),
   },
   {
     path: 'reservas',
+    canActivate: [roles()],
     pathMatch: 'full',
     title: 'Consultar reserva · Hotel Bahía',
-    loadComponent: () => import('./pages/reservation-lookup/reservation-lookup').then((m) => m.ReservationLookup),
+    loadComponent: () =>
+      import('./pages/reservation-lookup/reservation-lookup').then((m) => m.ReservationLookup),
   },
   {
     path: 'reservas/:code',
+    canActivate: [roles()],
     title: 'Tu reserva · Hotel Bahía',
-    loadComponent: () => import('./pages/reservation-detail/reservation-detail').then((m) => m.ReservationDetail),
+    loadComponent: () =>
+      import('./pages/reservation-detail/reservation-detail').then((m) => m.ReservationDetail),
   },
   {
     path: '**',

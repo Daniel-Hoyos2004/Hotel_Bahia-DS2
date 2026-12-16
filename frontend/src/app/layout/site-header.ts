@@ -1,3 +1,5 @@
+import { Session } from '../core/session';
+import { inject } from '@angular/core';
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
@@ -13,6 +15,7 @@ interface NavItem {
   styleUrl: './site-header.css',
 })
 export class SiteHeader {
+  session = inject(Session);
   protected readonly menuOpen = signal(false);
 
   /** Los enlaces de otras secciones se agregan en sus propios bloques. */
