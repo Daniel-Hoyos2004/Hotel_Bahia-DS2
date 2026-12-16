@@ -34,6 +34,9 @@ export class ApiService {
     return params;
   }
 
+  remove(path: string) {
+    return this.http.delete<void>(this.url(path));
+  }
   patch(path: string, body: unknown) {
     return this.http.patch(this.url(path), body);
   }

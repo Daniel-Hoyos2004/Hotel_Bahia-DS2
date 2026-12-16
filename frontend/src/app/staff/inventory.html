@@ -1,0 +1,147 @@
+<h1>{{ types ? 'Tipos de habitación' : 'Habitaciones' }}</h1>
+<app-feedback [task]="this" />
+<fieldset [disabled]="busy()">
+  @if (id !== null) {
+    <form class="panel editor" #form="ngForm" (ngSubmit)="form.valid && save()">
+      <h2>{{ id ? 'Editar' : 'Crear' }} {{ types ? 'tipo' : 'habitación' }}</h2>
+      @if (types) {
+        <label class="campo"
+          >Nombre<input name="name" required minlength="2" maxlength="80" [(ngModel)]="kind.name"
+        /></label>
+        <label class="campo"
+          >Descripción<textarea
+            name="description"
+            maxlength="1000"
+            [(ngModel)]="kind.description"
+          ></textarea>
+        </label>
+        <div class="fila">
+          <label class="campo"
+            >Capacidad<input
+              type="number"
+              name="capacity"
+              min="1"
+              max="10"
+              required
+              [(ngModel)]="kind.capacity"
+          /></label>
+          <label class="campo"
+            >Tarifa por noche (COP)<input
+              type="number"
+              name="rate"
+              required
+              min="1"
+              [(ngModel)]="kind.baseRate"
+          /></label>
+        </div>
+        <label class="campo"
+          >Amenidades (una por línea)<textarea
+            name="amenities"
+            [(ngModel)]="kind.amenities"
+          ></textarea>
+        </label>
+        <label class="campo"
+          >Rutas de imágenes (una por línea)<textarea
+            name="images"
+            [(ngModel)]="kind.images"
+          ></textarea>
+        </label>
+      } @else {
+        @if (session.admin()) {
+          <div class="fila">
+            <label class="campo"
+              >Número<input name="number" required maxlength="10" [(ngModel)]="room.number"
+            /></label>
+            <label class="campo"
+              >Piso<input name="floor" type="number" required min="0" [(ngModel)]="room.floor"
+            /></label>
+          </div>
+          <label class="campo"
+            >Tipo<select name="type" required [(ngModel)]="room.roomTypeId">
+              @for (t of kinds(); track t.id) {
+                <option [ngValue]="t.id">{{ t.name }}</option>
+              }
+            </select></label
+          >
+          @if (!kinds().length) {
+            <p>Primero crea un tipo de habitación.</p>
+          }
+        } @else {
+          <p>Habitación {{ room.number }}</p>
+        }
+        <label class="campo"
+          >Estado operativo<select name="status" [(ngModel)]="room.status">
+            @for (s of states; track s) {
+              <option [value]="s">{{ labels[s] }}</option>
+            }
+          </select></label
+        >
+      }
+      <div class="fila">
+        <button
+          class="btn"
+          [disabled]="
+            form.invalid ||
+            (types
+              ? kind.name.trim().length < 2 || kind.capacity % 1 !== 0 || kind.baseRate % 1 !== 0
+              : !room.number.trim() || !room.roomTypeId || room.floor % 1 !== 0)
+          "
+        >
+          Guardar
+        </button>
+        <button type="button" class="btn btn-secundario" (click)="id = null">Volver</button>
+      </div>
+    </form>
+  } @else {
+    @if (session.admin()) {
+      <button class="btn" (click)="types ? editType() : editRoom()">
+        + Crear {{ types ? 'tipo' : 'habitación' }}
+      </button>
+    }
+    @if (types) {
+      @for (t of kinds(); track t.id) {
+        <article class="panel">
+          <div class="fila">
+            <h2>{{ t.name }}</h2>
+            <strong>{{ t.baseRate | cop }} / noche</strong>
+          </div>
+          <p>{{ t.description }}</p>
+          <p>{{ t.capacity }} huéspedes · {{ t.amenities.join(' · ') }}</p>
+          <div class="fila">
+            <button class="btn btn-secundario" (click)="editType(t)">Editar</button
+            ><button class="btn btn-claro" (click)="remove(t.id, t.name)">Eliminar</button>
+          </div>
+        </article>
+      } @empty {
+        @if (!busy() && !error()) {
+          <p>No hay tipos registrados.</p>
+        }
+      }
+    } @else {
+      @for (r of rooms(); track r.id) {
+        <div class="panel fila">
+          <div>
+            <strong>{{ r.number }} · {{ r.roomType.name }}</strong
+            ><br />Piso {{ r.floor }}
+          </div>
+          <span
+            class="etiqueta"
+            [class.etiqueta-ok]="r.status === 'AVAILABLE'"
+            [class.etiqueta-aviso]="r.status === 'MAINTENANCE'"
+            >{{ labels[r.status] }}</span
+          >
+          <button class="btn btn-secundario" (click)="editRoom(r)">
+            {{ session.admin() ? 'Editar' : 'Cambiar estado' }}
+          </button>
+          @if (session.admin()) {
+            <button class="btn btn-claro" (click)="remove(r.id, r.number)">Eliminar</button>
+          }
+        </div>
+      } @empty {
+        @if (!busy() && !error()) {
+          <p>No hay habitaciones registradas.</p>
+        }
+      }
+    }
+  }
+</fieldset>
