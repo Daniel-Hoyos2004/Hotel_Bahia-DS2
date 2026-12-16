@@ -3,6 +3,29 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'personal',
+    canActivate: [roles('RECEPTIONIST', 'ADMIN')],
+    loadComponent: () => import('./staff/workspace').then((m) => m.Workspace),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'recepcion' },
+      {
+        path: 'recepcion',
+        title: 'Recepción · Hotel Bahía',
+        loadComponent: () => import('./staff/reception').then((m) => m.Reception),
+      },
+      {
+        path: 'calendario',
+        title: 'Ocupación · Hotel Bahía',
+        loadComponent: () => import('./staff/calendar').then((m) => m.CalendarPage),
+      },
+      {
+        path: 'dotacion',
+        title: 'Dotación · Hotel Bahía',
+        loadComponent: () => import('./staff/supplies').then((m) => m.Supplies),
+      },
+    ],
+  },
+  {
     path: 'ingresar',
     title: 'Ingresar · Hotel Bahía',
     loadComponent: () => import('./pages/access').then((m) => m.Access),

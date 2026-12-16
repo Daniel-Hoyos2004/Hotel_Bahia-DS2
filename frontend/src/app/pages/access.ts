@@ -90,7 +90,7 @@ export class Access {
             this.error.set('No se recibió una sesión válida.');
             return;
           }
-          const fallback = this.session.staff() ? '/reservas' : '/mis-reservas';
+          const fallback = this.session.staff() ? '/personal' : '/mis-reservas';
           void this.router.navigateByUrl(
             this.target?.startsWith('/') && !this.target.startsWith('//') ? this.target : fallback,
           );
