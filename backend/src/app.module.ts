@@ -13,6 +13,7 @@ import { HealthModule } from './health/health.module.js';
 import { VersionModule } from './version/version.module.js';
 import { MetricsModule } from './metrics/metrics.module.js';
 import { SuppliesModule } from './supplies/supplies.module.js';
+import { ReceptionModule } from './reception/reception.module.js';
 import { AuthModule } from './auth/auth.module.js';
 
 @Module({
@@ -43,6 +44,7 @@ import { AuthModule } from './auth/auth.module.js';
     VersionModule,
     MetricsModule,
     SuppliesModule,
+    ReceptionModule,
     AuthModule,
   ],
   controllers: [AppController],
