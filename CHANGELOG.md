@@ -6,7 +6,7 @@ Cambios relevantes según [Keep a Changelog](https://keepachangelog.com/es-ES/1.
 
 - No hay cambios funcionales posteriores a `v0.3.0` pendientes de publicación.
 
-## [v1.0.0] — Propuesta no publicada
+## [v1.0.0] — 2026-12-16
 
 ### Alcance de la entrega estable
 - Aplicación Angular con presentación pública, catálogo de habitaciones, consulta de disponibilidad y reservas; incluye autenticación de huéspedes y áreas de recepción y administración.
