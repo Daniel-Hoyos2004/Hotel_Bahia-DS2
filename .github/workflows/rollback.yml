@@ -71,7 +71,7 @@ jobs:
           IMAGE: ${{ steps.image.outputs.image }}
           SHA: ${{ steps.image.outputs.sha }}
         run: |
-          encoded_image="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$IMAGE")"
+          encoded_image="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "${IMAGE}:${SHA}")"
           separator='?'
           if [[ "$RENDER_DEPLOY_HOOK_URL" == *"?"* ]]; then separator='&'; fi
           curl --fail --show-error --location --request POST \
