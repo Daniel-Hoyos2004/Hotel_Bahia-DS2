@@ -1,0 +1,133 @@
+<section class="encabezado">
+  <div class="contenedor">
+    <h1>Reserva tu estadía</h1>
+    <p>Elige fechas, escoge una habitación disponible y déjanos tus datos.</p>
+  </div>
+</section>
+
+<div class="contenedor columnas">
+  <div class="principal">
+    <form class="panel filtros" [formGroup]="searchForm" (ngSubmit)="search()" aria-label="Fechas de la estadía">
+      <div class="campo">
+        <label for="r-entrada">Entrada</label>
+        <input id="r-entrada" type="date" formControlName="checkIn" [min]="today" />
+      </div>
+      <div class="campo">
+        <label for="r-salida">Salida</label>
+        <input id="r-salida" type="date" formControlName="checkOut" [min]="searchForm.controls.checkIn.value || today" />
+      </div>
+      <div class="campo">
+        <label for="r-huespedes">Huéspedes</label>
+        <input id="r-huespedes" type="number" min="1" max="10" inputmode="numeric" formControlName="guests" />
+      </div>
+      <button class="btn" type="submit">Buscar habitaciones</button>
+      @if (searchError()) {
+        <p class="aviso aviso-error" role="alert">{{ searchError() }}</p>
+      }
+    </form>
+
+    @if (roomTypeId() !== null && stay()) {
+      <p class="filtro-tipo">
+        Mostrando un solo tipo de habitación.
+        <button type="button" class="enlace" (click)="clearTypeFilter()">Ver todos los tipos</button>
+      </p>
+    }
+
+    @if (conflict()) {
+      <p class="aviso aviso-error" role="alert">
+        {{ submitError() }} Actualizamos la lista: elige otra habitación para continuar.
+      </p>
+    }
+
+    @switch (status()) {
+      @case ('idle') {
+        <app-state-message kind="empty" title="Elige tus fechas" text="Verás aquí las habitaciones libres para tu estadía." />
+      }
+      @case ('loading') {
+        <app-state-message kind="loading" title="Buscando habitaciones disponibles…" />
+      }
+      @case ('error') {
+        <app-state-message kind="error" title="No pudimos consultar la disponibilidad" [text]="loadError()">
+          <button class="btn" type="button" (click)="search()">Reintentar</button>
+        </app-state-message>
+      }
+      @default {
+        @if (rooms().length === 0) {
+          <app-state-message
+            kind="empty"
+            title="No quedan habitaciones para esas fechas"
+            text="Prueba con otras fechas, menos huéspedes o revisa todos los tipos de habitación."
+          >
+            <a class="btn btn-secundario" routerLink="/habitaciones">Ver el catálogo</a>
+          </app-state-message>
+        } @else {
+          <fieldset class="panel habitaciones">
+            <legend>Elige tu habitación ({{ rooms().length }} {{ rooms().length === 1 ? 'disponible' : 'disponibles' }})</legend>
+            @for (room of rooms(); track room.id) {
+              <label class="opcion" [class.elegida]="room.id === selectedId()">
+                <input type="radio" name="habitacion" [value]="room.id" [checked]="room.id === selectedId()" (change)="select(room.id)" />
+                <span class="opcion-datos">
+                  <strong>Habitación {{ room.number }}</strong>
+                  <span>{{ room.roomType.name }} · Piso {{ room.floor }} · Hasta {{ room.roomType.capacity }} huéspedes</span>
+                </span>
+                <span class="opcion-precio">{{ room.roomType.baseRate | cop }} <small>por noche</small></span>
+              </label>
+            }
+            @if (selectionError()) {
+              <p class="error-campo-texto" role="alert">Elige una habitación para continuar.</p>
+            }
+          </fieldset>
+        }
+      }
+    }
+
+    @if (rooms().length > 0 && status() === 'ready') {
+      <form class="panel datos" [formGroup]="guestForm" (ngSubmit)="reserve()" aria-label="Datos del huésped" novalidate>
+        <h2>Datos del huésped</h2>
+        <div class="campo">
+          <label for="r-nombre">Nombre completo</label>
+          <input id="r-nombre" type="text" autocomplete="name" formControlName="guestName" />
+          @if (guestForm.controls.guestName.touched && guestForm.controls.guestName.invalid) {
+            <span class="error-campo">Escribe tu nombre (entre 2 y 120 caracteres).</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="r-correo">Correo electrónico</label>
+          <input id="r-correo" type="email" autocomplete="email" formControlName="guestEmail" />
+          @if (guestForm.controls.guestEmail.touched && guestForm.controls.guestEmail.invalid) {
+            <span class="error-campo">Escribe un correo válido, por ejemplo nombre&#64;correo.com.</span>
+          }
+        </div>
+        @if (submitError() && !conflict()) {
+          <p class="aviso aviso-error" role="alert">{{ submitError() }}</p>
+        }
+        <button class="btn" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Creando reserva…' : 'Crear reserva' }}
+        </button>
+      </form>
+    }
+  </div>
+
+  @if (stay(); as s) {
+    <aside class="panel resumen" aria-label="Resumen de la reserva">
+      <h2>Tu estadía</h2>
+      <dl>
+        <div><dt>Entrada</dt><dd>{{ s.checkIn }}</dd></div>
+        <div><dt>Salida</dt><dd>{{ s.checkOut }}</dd></div>
+        <div><dt>Noches</dt><dd>{{ nights() }}</dd></div>
+        <div><dt>Huéspedes</dt><dd>{{ s.guests }}</dd></div>
+        @if (selectedRoom(); as room) {
+          <div><dt>Habitación</dt><dd>{{ room.number }} · {{ room.roomType.name }}</dd></div>
+          <div class="total"><dt>Total estimado</dt><dd>{{ estimated() | cop }}</dd></div>
+        }
+      </dl>
+      <p class="nota">
+        El total definitivo lo calcula el hotel al crear la reserva e incluye recargos de temporada alta, si aplican.
+      </p>
+      <p class="politica">
+        <strong>Cancelación:</strong> gratis hasta el {{ deadline() }} (48 horas antes de las 15:00 del día de entrada).
+        Después se cobra la primera noche.
+      </p>
+    </aside>
+  }
+</div>
