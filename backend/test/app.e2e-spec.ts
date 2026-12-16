@@ -130,8 +130,8 @@ describe('AppController (e2e)', () => {
       .set('Authorization', `Bearer ${admin.body.accessToken}`)
       .expect(200);
 
-    const checkIn = '2027-08-10';
-    const checkOut = '2027-08-12';
+    const checkIn = new Date(Date.now() + 100 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const checkOut = new Date(Date.now() + 102 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const created = await request(app.getHttpServer())
       .post('/reservations')
       .set('Authorization', `Bearer ${first.body.accessToken}`)
@@ -154,6 +154,57 @@ describe('AppController (e2e)', () => {
     await request(app.getHttpServer())
       .get(`/reservations/${created.body.id}`)
       .set('Authorization', `Bearer ${second.body.accessToken}`)
+      .expect(403);
+  });
+
+  it('receptionist can read supplies and trigger a low-stock alert', async () => {
+    const login = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({
+        email: process.env.SEED_RECEPTIONIST_EMAIL,
+        password: process.env.SEED_RECEPTIONIST_PASSWORD,
+      })
+      .expect(200);
+
+    const supplies = await request(app.getHttpServer())
+      .get('/supplies/rooms/1')
+      .set('Authorization', `Bearer ${login.body.accessToken}`)
+      .expect(200);
+    expect(supplies.body.length).toBeGreaterThan(0);
+
+    const original = supplies.body[0];
+    await request(app.getHttpServer())
+      .patch(`/supplies/${original.id}`)
+      .set('Authorization', `Bearer ${login.body.accessToken}`)
+      .send({ quantity: 0 })
+      .expect(200);
+
+    const alerts = await request(app.getHttpServer())
+      .get('/supplies/alerts')
+      .set('Authorization', `Bearer ${login.body.accessToken}`)
+      .expect(200);
+    expect(alerts.body.some((item: { id: number }) => item.id === original.id)).toBe(true);
+
+    await request(app.getHttpServer())
+      .patch(`/supplies/${original.id}`)
+      .set('Authorization', `Bearer ${login.body.accessToken}`)
+      .send({ quantity: original.quantity })
+      .expect(200);
+  });
+
+  it('guest cannot access supplies', async () => {
+    const guest = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({
+        name: 'Supply Guest',
+        email: `supply-guest-${Date.now()}@example.com`,
+        password: 'secret-123',
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .get('/supplies/alerts')
+      .set('Authorization', `Bearer ${guest.body.accessToken}`)
       .expect(403);
   });
 
