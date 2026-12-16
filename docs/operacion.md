@@ -25,6 +25,23 @@ ghcr.io/<propietario>/hotel-bahia-backend:<SHA>
 
 La URL publica debe almacenarse en el secreto `RENDER_PUBLIC_URL`.
 
+## URLs y estado verificados
+
+Comprobado el 2026-12-16 sobre el commit `20a8057de9cccfb3ccd9a3737e2f90e0ab603a91`:
+
+- Frontend: <https://daniel-hoyos2004.github.io/Hotel_Bahia-DS2/> (HTTP 200).
+- Backend: <https://hotel-bahia-backend-ghcr.onrender.com>.
+- `/health`: HTTP 200, `status=ok` y `database=up`.
+- `/version`: `commit` coincide con el SHA indicado.
+- `/metrics`: responde en formato Prometheus con métricas de Node y HTTP.
+
+La respuesta del backend a `/health` y `/version`, enviada con el origen
+`https://daniel-hoyos2004.github.io`, no incluye `Access-Control-Allow-Origin`.
+El servicio y los endpoints responden, pero el acceso desde el navegador no
+está confirmado: revise `CORS_ORIGINS` en Render y permita exactamente ese
+origen, sin `/Hotel_Bahia-DS2/`. El valor efectivo de la variable requiere
+acceso al dashboard de Render.
+
 ## Rollback manual
 
 Abra **Actions > Rollback > Run workflow**.
@@ -44,12 +61,15 @@ No se usa una etiqueta mutable como `latest` durante el rollback.
 
 Las releases publicadas y las propuestas del changelog son estados distintos.
 El repositorio tiene publicadas `v0.1.0` y `v0.2.0`; `v0.3.0` debe ser la
-tercera release, y `v1.0.0` se reserva para la entrega final. No etiquete una
-rama de PR ni cree la etiqueta antes de integrar el commit aprobado en `main`.
+tercera release, y `v1.0.0` se reserva para la entrega final. Las notas de
+`v0.3.0` y `v1.0.0` deben corresponder a cambios reales desde la versión
+anterior. No etiquete una rama de PR ni cree la etiqueta antes de integrar el
+commit aprobado en `main`.
 
 Despues de integrar y validar la version:
 
-1. Actualice la fecha y las notas de esa version en `CHANGELOG.md`.
+1. Actualice la fecha de publicación en `CHANGELOG.md` y confirme que sus notas
+   describen solo los cambios incluidos desde la release anterior.
 2. Desde el commit integrado de `main`, cree y publique una etiqueta anotada,
    por ejemplo `git tag -a v0.3.0 -m "Release v0.3.0"` y
    `git push origin v0.3.0`.
