@@ -10,10 +10,10 @@ Cambios relevantes según [Keep a Changelog](https://keepachangelog.com/es-ES/1.
 ## [v1.0.0] — Propuesta sin publicar
 
 ### Pendiente de cierre
-- Confirmar CORS desde el navegador después de configurar `CORS_ORIGINS` en Render.
+- Incorporar el rediseño visual previsto para la entrega final.
 - Actualizar las notas y la fecha con las evidencias finales antes de etiquetar.
 
-## [v0.3.0] — Propuesta sin publicar
+## [v0.3.0] — 2026-12-16
 
 ### Añadido
 - Publicación de la imagen del backend en GHCR y despliegue de Render por SHA.

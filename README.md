@@ -11,8 +11,9 @@ Los huéspedes consultan disponibilidad, comparan precios en COP y gestionan sus
 ## Estado de despliegue
 
 El frontend y el backend están publicados. Las URLs y la comprobación de sus
-endpoints se registraron el 2026-12-16; la integración desde navegador todavía
-requiere confirmar CORS en Render (ver [operación](docs/operacion.md)).
+endpoints se verificaron el 2026-12-16. Render sirve el SHA
+`e62ea789ba0b4ef209959461037e0205ed274c56`; CORS permite el origen de Pages
+y su preflight (ver [operación](docs/operacion.md)).
 
 ## Prueba rápida sin backend
 
@@ -108,8 +109,8 @@ El workflow de Actions **Frontend Pages** ejecuta instalación reproducible, lin
 **Direcciones públicas verificadas (2026-12-16)**:
 
 - [Frontend en GitHub Pages](https://daniel-hoyos2004.github.io/Hotel_Bahia-DS2/). La página devuelve HTTP 200 y `commit.txt` corresponde al commit `20a8057de9cccfb3ccd9a3737e2f90e0ab603a91`.
-- [Backend en Render](https://hotel-bahia-backend-ghcr.onrender.com). `/health` devuelve `{"status":"ok","database":"up"}` y `/version` devuelve el mismo SHA.
-- **CORS pendiente de confirmar/configurar en Render**: las respuestas de `/health` y `/version` no incluyen `Access-Control-Allow-Origin` para `https://daniel-hoyos2004.github.io`. Hasta corregirlo, no se debe dar por verificada la conexión del navegador con la API. Consulta [operación](docs/operacion.md).
+- [Backend en Render](https://hotel-bahia-backend-ghcr.onrender.com). `/health` devuelve `{"status":"ok","database":"up"}` y `/version` devuelve `e62ea789ba0b4ef209959461037e0205ed274c56`.
+- CORS permite `https://daniel-hoyos2004.github.io`; el preflight `OPTIONS` responde HTTP 204. Un origen no autorizado no recibe `Access-Control-Allow-Origin`. Consulta [operación](docs/operacion.md).
 
 El [repositorio](https://github.com/Daniel-Hoyos2004/Hotel_Bahia-DS2) es el origen del código y de las releases.
 
